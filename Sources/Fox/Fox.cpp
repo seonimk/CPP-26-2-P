@@ -27,7 +27,7 @@ void Fox::act(World& world) {
 
     // 2) 사냥하지 못했으면 빈 칸으로 무작위 이동
     int nx, ny;
-    if (world.randomEmptyNeighbor(x, y, nx, ny)) {
+    if (!ate && world.randomEmptyNeighbor(x, y, nx, ny)) {
         world.moveFox(this, nx, ny);
     }
 

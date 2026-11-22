@@ -58,7 +58,8 @@ bool World::randomEmptyNeighbor(int x, int y, int& nx, int& ny) {
     for (int i = 0; i < 4; i++) {
         int tx = x + dx[i];
         int ty = y + dy[i];
-        if (inside(tx, ty) && cell[ty][tx] == nullptr && foxCell[ty][tx] == nullptr) {    // 범위 검사를 먼저!
+        // 범위 검사
+        if (inside(tx, ty) && cell[ty][tx] == nullptr && foxCell[ty][tx] == nullptr) {
             candidates.push_back(i);
         }
     }
