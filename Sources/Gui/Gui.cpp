@@ -75,7 +75,7 @@ void drawWorld(World& world, int turn, bool paused) {
     int by = HEIGHT * CELL;
     DrawRectangle(0, by, WIDTH * CELL, BAR, {40, 40, 40, 255});
     DrawText(TextFormat("Turn %d    Rabbits %d    Foxes %d%s", turn, (int)world.rabbits.size(),
-             (int)world.foxes.size(), paused ? "    [PAUSED]" : ""), 12, by + 12, 20, RAYWHITE);
+             (int)world.foxes.size(), turn >= MAX_TURNS ? "    [END]" : (paused ? "    [PAUSED]" : "")), 12, by + 12, 20, RAYWHITE);
     DrawText("SPACE: pause   UP/DOWN: speed   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
 }
 
@@ -98,7 +98,7 @@ void runGui(World& world) {
 
         // 2) 시간이 interval 만큼 지나면 한 턴 진행
         timer += GetFrameTime();
-        if (!paused && timer >= interval) {
+        if (!paused && turn < MAX_TURNS && timer >= interval) {
             timer = 0;
             world.step();
             turn++;

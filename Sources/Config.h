@@ -17,3 +17,6 @@ const int FOX_COUNT = 3;        // 처음 여우 수
 const int FOX_ENERGY = 20;      // 여우 시작 에너지
 const int FOX_EAT = 10;         // 토끼를 잡아먹으면 얻는 에너지
 const int FOX_BIRTH = 40;       // 이 에너지 이상이면 새끼를 낳음
+
+// 실행 턴 수
+const int MAX_TURNS = 200;       // 이 턴까지만 진행
