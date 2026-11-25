@@ -37,8 +37,9 @@ void World::addRabbits(int count) {
         int y = rand() % HEIGHT;
         if (cell[y][x] == nullptr) {
             Rabbit* r = new Rabbit(x, y, RABBIT_ENERGY);
-            rabbits.push_back(r);   // 목록에도 넣고
-            cell[y][x] = r;         // 격자에도 넣는다.
+            r -> age = RABBIT_ADULT_AGE;    // 처음 배치하는 토끼는 성체로 시작
+            rabbits.push_back(r);           // 목록에도 넣고
+            cell[y][x] = r;                 // 격자에도 넣는다.
             added++;
         }
     }
@@ -129,6 +130,7 @@ void World::addFoxes(int count) {
         int y = rand() % HEIGHT;
         if (cell[y][x] == nullptr && foxCell[y][x] == nullptr) {
             Fox* f = new Fox(x, y, FOX_ENERGY);
+            f -> age = FOX_ADULT_AGE;   // 처음 배치하는 여우는 성체로 시작
             foxes.push_back(f);
             foxCell[y][x] = f;
             added++;

@@ -1,9 +1,15 @@
 #include "Rabbit.h"
 #include "../World/World.h"
 
-Rabbit::Rabbit(int x, int y, int energy) : x(x), y(y), energy(energy), alive(true) { }
+Rabbit::Rabbit(int x, int y, int energy) : x(x), y(y), energy(energy), alive(true), age(0) { }
+
+// 성체 : 나이가 RABBIT_ADULT_AGE 이상
+bool Rabbit::isAdult() {
+    return age >= RABBIT_ADULT_AGE;
+}
 
 void Rabbit::act(World& world) {
+    age++;      // 매 턴 나이 1 증가
     energy--;   // 매 턴 에너지 1 감소
 
     // 1) 이동 : 비어 있는 이웃 칸이 있으면 그쪽으로
@@ -19,7 +25,7 @@ void Rabbit::act(World& world) {
     }
 
     // 3) 번식 : 에너지가 충분하고 옆에 빈 칸이 있으면 에너지를 반으로 나눠 새끼를 낳는다
-    if (energy >= RABBIT_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny)) {
+    if (isAdult() && energy >= RABBIT_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny)) {
         energy /= 2;
         world.addRabbitAt(nx, ny, energy);
     }

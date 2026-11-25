@@ -85,6 +85,7 @@ void testRabbitBirth() {
     World world;
     clearGrass(world);
     world.addRabbitAt(5, 5, RABBIT_BIRTH + 1);
+    world.rabbits[0]->age = RABBIT_ADULT_AGE;     // 성체로 만들어 두기
     world.step();
     bool ok = (world.rabbits.size() == 2);
     if (ok) ok = (world.rabbits[0]->energy == RABBIT_BIRTH / 2 && world.rabbits[1]->energy == RABBIT_BIRTH / 2);
@@ -107,6 +108,7 @@ void testNewbornWaits() {
     World world;
     clearGrass(world);
     world.addRabbitAt(5, 5, 20);
+        world.rabbits[0]->age = RABBIT_ADULT_AGE;     // 성체로 만들어 두기
     world.step();
     // 부모: 20 - 1 = 19 -> 반으로 나눠 9. 새끼가 이번 턴에 행동했다면 9 - 1 = 8 이 됨
     check(world.rabbits.size() == 2 && world.rabbits[1]->energy == 19 / 2,
@@ -130,6 +132,7 @@ void testFoxBirth() {
     World world;
     clearGrass(world);
     world.addFoxAt(5, 5, FOX_BIRTH + 1);
+        world.foxes[0]->age = FOX_ADULT_AGE;          // 성체로 만들어 두기
     world.step();
     check(world.foxes.size() == 2, "여우 번식: 에너지가 충분하면 새끼를 낳는다");
 }
@@ -153,6 +156,46 @@ void testRabbitBlockedByFoxes() {
     Rabbit* r = world.rabbits[0];
     r->act(world);
     check(r->x == 5 && r->y == 5, "겹침 방지: 사방이 여우로 막힌 토끼는 움직이지 못한다");
+}
+
+// ---------- 나이와 성체 ----------
+void testStartAsAdults() {
+    World world;
+    world.addRabbits(RABBIT_COUNT);
+    world.addFoxes(FOX_COUNT);
+    bool ok = true;
+    for (Rabbit* r : world.rabbits) if (!r->isAdult()) ok = false;
+    for (Fox* f : world.foxes) if (!f->isAdult()) ok = false;
+    check(ok, "처음 배치: 처음 놓인 토끼와 여우는 성체로 시작한다");
+}
+
+void testAgeGrows() {
+    World world;
+    clearGrass(world);
+    world.addRabbitAt(5, 5, 10);
+    Rabbit* r = world.rabbits[0];
+    r->act(world);
+    r->act(world);
+    check(r->age == 2, "나이: 한 턴 행동할 때마다 나이가 1씩 늘어난다");
+}
+
+void testYoungCannotBreed() {
+    World world;
+    clearGrass(world);
+    world.addRabbitAt(5, 5, RABBIT_BIRTH + 5);    // 에너지는 충분하지만 나이 0 (새끼)
+    world.addFoxAt(10, 10, FOX_BIRTH + 5);
+    world.step();
+    check(world.rabbits.size() == 1 && world.foxes.size() == 1,
+          "새끼 번식 금지: 에너지가 충분해도 성체가 아니면 새끼를 낳지 않는다");
+}
+
+void testBecomeAdult() {
+    World world;
+    clearGrass(world);
+    world.addRabbitAt(5, 5, RABBIT_BIRTH + 5);
+    world.rabbits[0]->age = RABBIT_ADULT_AGE - 1;  // 한 턴 뒤면 성체
+    world.step();
+    check(world.rabbits.size() == 2, "성체 되기: 성체 나이가 되는 턴부터 번식할 수 있다");
 }
 
 // ---------- 전체 시뮬레이션 ----------
@@ -181,16 +224,26 @@ int main() {
 
     cout << "===== 생태계 시뮬레이터 테스트 =====" << endl;
     testGrassRegrow();
+
     testAddRabbits();
     testRabbitMove();
     testRabbitEat();
     testRabbitBirth();
     testRabbitDeath();
+    
     testNewbornWaits();
+
     testFoxHunt();
     testFoxBirth();
     testFoxDeath();
+
     testRabbitBlockedByFoxes();
+
+    testStartAsAdults();
+    testAgeGrows();
+    testYoungCannotBreed();
+    testBecomeAdult();
+
     testLongRun();
     cout << "====================================" << endl;
     cout << "통과 " << passed << "개 / 실패 " << failed << "개" << endl;

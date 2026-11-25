@@ -2,9 +2,15 @@
 #include "../World/World.h"
 #include "../Rabbit/Rabbit.h"
 
-Fox::Fox(int x, int y, int energy) : x(x), y(y), energy(energy), alive(true) { }
+Fox::Fox(int x, int y, int energy) : x(x), y(y), energy(energy), alive(true), age(0) { }
+
+// 성체 : 나이가 FOX_ADULT_AGE 이상
+bool Fox::isAdult() {
+    return age >= FOX_ADULT_AGE;
+}
 
 void Fox::act(World& world) {
+    age++;          // 매 턴 나이 1 증가
     energy--;       // 매 턴 에너지 1 감소
 
     // 1) 사냥 : 상하좌우에 토끼가 있으면 잡아먹고 그 칸으로 이동 (한 턴에 한 마리만)
@@ -32,7 +38,7 @@ void Fox::act(World& world) {
     }
 
     // 3) 번식 : 에너지가 충분하고 옆에 빈 칸이 있으면 에너지를 반으로 나눠 새끼들을 낳는다.
-    if (energy >= FOX_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny)) {
+    if (isAdult() && energy >= FOX_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny)) {
         energy /= 2;
         world.addFoxAt(nx, ny, energy);
     }

@@ -69,14 +69,24 @@ void drawWorld(World& world, int turn, bool paused) {
             DrawRectangleLines(px, py, CELL, CELL, GRID);
         }
     }
-    for (Rabbit* r : world.rabbits) drawRabbit(r->x * CELL, r->y * CELL, 1.0f);
-    for (Fox* f : world.foxes) drawFox(f->x * CELL, f->y * CELL, 1.0f);
+    // 새끼는 0.6배 크기로 작게 그린다
+    int youngRabbits = 0, youngFoxes = 0;
+
+    for (Rabbit* r : world.rabbits) {
+        drawRabbit(r->x * CELL, r->y * CELL, r->isAdult() ? 1.0f : 0.6f);
+        if (!r -> isAdult()) youngRabbits++;
+    }
+
+    for (Fox* f : world.foxes) {
+        drawFox(f->x * CELL, f->y * CELL, f->isAdult() ? 1.0f : 0.6f);
+        if (!f -> isAdult()) youngFoxes++;
+    }
 
     int by = HEIGHT * CELL;
     DrawRectangle(0, by, WIDTH * CELL, BAR, {40, 40, 40, 255});
-    DrawText(TextFormat("Turn %d    Rabbits %d    Foxes %d%s", turn, (int)world.rabbits.size(),
-             (int)world.foxes.size(), turn >= MAX_TURNS ? "    [END]" : (paused ? "    [PAUSED]" : "")), 12, by + 12, 20, RAYWHITE);
-    DrawText("SPACE: pause   UP/DOWN: speed   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
+    DrawText(TextFormat("Turn %d    Rabbits %d (young %d)    Foxes %d (young %d)%s", turn, (int)world.rabbits.size(), youngRabbits,
+             (int)world.foxes.size(), youngFoxes, turn >= MAX_TURNS ? "    [END]" : (paused ? "    [PAUSED]" : "")), 12, by + 12, 20, RAYWHITE);
+    DrawText("Small = young   |   SPACE: pause   UP/DOWN: speed   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
 }
 
 void runGui(World& world) {
