@@ -2,6 +2,8 @@
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <fstream>     // 테스트용 맵 파일 만들기
+#include <cstdio>      // remove (테스트용 파일 지우기)
 #include <windows.h>
 #include "../World/World.h"
 #include "../Rabbit/Rabbit.h"
@@ -198,6 +200,64 @@ void testBecomeAdult() {
     check(world.rabbits.size() == 2, "성체 되기: 성체 나이가 되는 턴부터 번식할 수 있다");
 }
 
+// ---------- 기능 4 : 지형 (맵 파일) ----------
+// 지형 기호 개수 세기
+int countTerrain(World& world, char kind) {
+    int count = 0;
+    for (int y = 0; y < HEIGHT; y++)
+        for (int x = 0; x < WIDTH; x++)
+            if (world.terrain[y][x] == kind) count++;
+    return count;
+}
+
+void testLoadMap() {
+    ofstream out("test_map.txt");       // 테스트용 맵 파일 만들기
+    out << "~~.." << endl;              // (0,0) (1,0) 물
+    out << ".T.o" << endl;              // (1,1) 나무, (3,1) 토끼 굴
+    out.close();
+
+    World world;
+    bool loaded = world.loadMap("test_map.txt");
+    remove("test_map.txt");             // 테스트가 끝나면 파일 지우기
+    check(loaded && world.terrain[0][0] == WATER && world.terrain[0][1] == WATER &&
+          world.terrain[1][1] == TREE && world.terrain[1][3] == BURROW && world.terrain[0][2] == LAND,
+          "맵 불러오기 : 파일의 글자대로 물 · 나무 · 토끼 굴이 놓인다");
+}
+
+void testLoadMapMissing() {
+    World world;
+    bool loaded = world.loadMap("없는_파일.txt");
+    check(!loaded && countTerrain(world, LAND) == WIDTH * HEIGHT,
+          "없는 맵 파일 : false 를 돌려주고 모든 칸이 땅으로 남는다");
+}
+
+void testLoadMapShortAndUnknown() {
+    ofstream out("test_map.txt");
+    out << "~x" << endl;                // 'x' 는 모르는 글자, 줄도 짧음
+    out.close();
+
+    World world;
+    world.loadMap("test_map.txt");
+    remove("test_map.txt");
+    check(world.terrain[0][0] == WATER && world.terrain[0][1] == LAND &&
+          world.terrain[0][WIDTH - 1] == LAND && world.terrain[HEIGHT - 1][0] == LAND,
+          "맵 예외 처리 : 모르는 글자, 짧은 줄, 모자란 줄은 땅으로 채운다");
+}
+
+void testProvidedMaps() {
+    World meadow, river, forest;
+    bool ok = meadow.loadMap("Sources/Maps/meadow.txt")
+           && river.loadMap("Sources/Maps/river.txt")
+           && forest.loadMap("Sources/Maps/forest.txt");
+    bool riverSplits = true;            // 강 맵은 모든 행의 9, 10열이 물이어야 땅이 둘로 나뉜다
+    for (int y = 0; y < HEIGHT; y++)
+        if (river.terrain[y][9] != WATER || river.terrain[y][10] != WATER) riverSplits = false;
+    check(ok && countTerrain(meadow, WATER) > 0 && riverSplits &&
+          countTerrain(forest, TREE) > countTerrain(meadow, TREE) &&
+          countTerrain(forest, BURROW) > countTerrain(meadow, BURROW),
+          "기본 맵 3개 : 초원 · 강 · 숲 맵을 모두 불러오고 각 맵의 특징이 맞다");
+}
+
 // ---------- 전체 시뮬레이션 ----------
 void testLongRun() {
     World world;
@@ -215,14 +275,14 @@ void testLongRun() {
             }
         if (rabbitCells != (int)world.rabbits.size() || foxCells != (int)world.foxes.size()) ok = false;
     }
-    check(ok, "300턴 실행: 토끼와 여우가 한 칸에 겹치지 않고, 격자와 목록이 항상 일치한다");
+    check(ok, "300턴 실행 : 토끼와 여우가 한 칸에 겹치지 않고, 격자와 목록이 항상 일치한다");
 }
 
 int main() {
     SetConsoleOutputCP(CP_UTF8);
     srand(1);   // 테스트는 매번 같은 결과가 나오도록 시드 고정
 
-    cout << "===== 생태계 시뮬레이터 테스트 =====" << endl;
+    cout << "====== 생태계 시뮬레이터 테스트 ======" << endl;
     testGrassRegrow();
 
     testAddRabbits();
@@ -244,7 +304,12 @@ int main() {
     testYoungCannotBreed();
     testBecomeAdult();
 
+    testLoadMap();
+    testLoadMapMissing();
+    testLoadMapShortAndUnknown();
+    testProvidedMaps();
     testLongRun();
+    
     cout << "====================================" << endl;
     cout << "통과 " << passed << "개 / 실패 " << failed << "개" << endl;
     return failed == 0 ? 0 : 1;

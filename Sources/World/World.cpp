@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <fstream>
 #include "World.h"
 #include "../Rabbit/Rabbit.h"
 #include "../Fox/Fox.h"
@@ -14,8 +15,39 @@ World::World() {
             grass[y][x] = (rand() % 100) < GRASS_START;
             cell[y][x] = nullptr;
             foxCell[y][x] = nullptr;
+            terrain[y][x] = LAND;       // 맵을 불러오기 전에는 모두 땅
         }
     }
+}
+
+// 맵 파일 불러오기
+// 파일의 한 줄 = 격자의 한 행. 글자 하나 = 칸 하나
+// 줄이 짧거나 모르는 글자가 있으면 그 칸은 땅으로 둔다
+bool World::loadMap(string filename) {
+    ifstream file(filename);
+    if (!file.is_open()) {
+        return false;       // 파일을 열지 못하면 모두 땅인 채로 둔다.
+    }
+
+    string line;
+    for (int y = 0; y < HEIGHT; y++) {
+        if (!getline(file, line)) {
+            break;          // 줄이 모자라면 나머지 행은 땅 그대로
+        }
+        for (int x = 0; x < WIDTH; x++) {
+            char c = LAND;
+            if (x < (int)line.size()) {
+                c = line[x];
+            }
+            if ( c == WATER || c == TREE || c == BURROW) {
+                terrain[y][x] = c;
+            }
+            else {
+                terrain[y][x] = LAND;    // '.', 줄 끝 문자, 모르는 글자는 모두 땅
+            }
+        }
+    }
+    return true;
 }
 
 // new로 만든 토끼들을 모두 delete

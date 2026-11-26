@@ -1,6 +1,7 @@
 #pragma once
 #include "../Config.h"
 #include <vector>
+#include <string>
 using namespace std;
 
 class Rabbit;   // 전방 선언
@@ -9,6 +10,7 @@ class Fox;      // 전방 선언
 class World {
 public:
     bool grass[HEIGHT][WIDTH];      // 칸마다 풀이 있는지 ([y][x] 순서!)
+    char terrain[HEIGHT][WIDTH];    // 칸마다 지형 (LAND, WATER, TREE, BURROW)
     
     Rabbit* cell[HEIGHT][WIDTH];    // 칸마다 있는 토끼 (없으면 nullptr)
     vector<Rabbit*> rabbits;        // 살아 있는 토끼 목록
@@ -18,6 +20,8 @@ public:
 
     World();
     ~World();
+
+    bool loadMap(string filename);  // 맵 파일을 읽어 지형을 만든다. (성공하면 true)
     
     void addRabbits(int count);  // 토끼를 count마리 추가
     bool inside(int x, int y);

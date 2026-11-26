@@ -24,3 +24,9 @@ const int MAX_TURNS = 200;       // 이 턴까지만 진행
 // 성체 나이 (이 나이부터 번식 가능)
 const int RABBIT_ADULT_AGE = 5;     // 토끼는 5턴
 const int FOX_ADULT_AGE = 12;       // 여우는 12턴 (토끼보다 약 2.5배 늦게 자람)
+
+// 지형 기호 (맵 파일에서 쓰는 글자)
+const char LAND = '.';      // 땅
+const char WATER = '~';     // 물
+const char TREE = 'T';      // 나무 (숲)
+const char BURROW = 'o';    // 토끼 굴
