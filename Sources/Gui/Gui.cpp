@@ -24,6 +24,31 @@ void drawGrass(int px, int py) {
     }
 }
 
+// 물 : 파란 칸 + 물결 두 줄
+void drawWater(int px, int py) {
+    DrawRectangle(px, py, CELL, CELL, {90, 160, 220, 255});
+    Color wave = {190, 225, 250, 255};
+    for (int i = 0; i < 2; i++) {
+        float wy = py + 14 + i * 14;
+        DrawLineEx({(float)px + 6, wy}, {(float)px + 18, wy - 4}, 2, wave);
+        DrawLineEx({(float)px + 18, wy - 4}, {(float)px + 32, wy}, 2, wave);
+    }
+}
+
+// 나무 : 갈색 줄기 + 짙은 초록 잎 (칸 위쪽에 그려서 동물과 겹쳐도 보이게)
+void drawTree(int px, int py) {
+    DrawRectangle(px + CELL / 2 - 3, py + 14, 6, 14, {110, 75, 40, 255});
+    DrawCircle(px + CELL / 2, py + 12, 11, {40, 110, 50, 255});
+    DrawCircle(px + CELL / 2 - 7, py + 16, 7, {50, 125, 55, 255});
+    DrawCircle(px + CELL / 2 + 7, py + 16, 7, {50, 125, 55, 255});
+}
+
+// 토끼 굴 : 흙 둔덕 + 어두운 구멍
+void drawBurrow(int px, int py) {
+    DrawEllipse(px + CELL / 2, py + CELL - 12, 15, 9, {150, 110, 70, 255});
+    DrawEllipse(px + CELL / 2, py + CELL - 11, 10, 6, {60, 40, 25, 255});
+}
+
 // 토끼 : 흰 얼굴 + 긴 귀. size 는 크기 비율 (1.0 = 보통)
 void drawRabbit(int px, int py, float size) {
     float cx = px + CELL / 2.0f;
@@ -65,10 +90,17 @@ void drawWorld(World& world, int turn, bool paused) {
         for (int x = 0; x < WIDTH; x++) {
             int px = x * CELL;
             int py = y * CELL;
-            if (world.grass[y][x]) drawGrass(px, py);
+
+            // 바닥 (물 / 풀) -> 그 위에 나무·굴 -> 동물은 맨 마지막에 그린다
+            if (world.terrain[y][x] == WATER) drawWater(px, py);
+            else if (world.grass[y][x]) drawGrass(px, py);
+            if (world.terrain[y][x] == TREE) drawTree(px, py);
+            if (world.terrain[y][x] == BURROW) drawBurrow(px, py);
+            
             DrawRectangleLines(px, py, CELL, CELL, GRID);
         }
     }
+
     // 새끼는 0.6배 크기로 작게 그린다
     int youngRabbits = 0, youngFoxes = 0;
 

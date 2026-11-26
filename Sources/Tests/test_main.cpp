@@ -258,6 +258,68 @@ void testProvidedMaps() {
           "기본 맵 3개 : 초원 · 강 · 숲 맵을 모두 불러오고 각 맵의 특징이 맞다");
 }
 
+// ---------- 기능 5 : 물 규칙 ----------
+void testWaterBlocksMove() {
+    World world;
+    clearGrass(world);
+    // 토끼 A : 오른쪽, 왼쪽, 위가 물 -> 갈 수 있는 곳은 아래뿐
+    world.terrain[5][6] = WATER;
+    world.terrain[5][4] = WATER;
+    world.terrain[4][5] = WATER;
+    world.addRabbitAt(5, 5, 10);
+    // 토끼 B : 사방이 물 -> 움직일 수 없음
+    world.terrain[10][11] = WATER;
+    world.terrain[10][9] = WATER;
+    world.terrain[9][10] = WATER;
+    world.terrain[11][10] = WATER;
+    world.addRabbitAt(10, 10, 10);
+
+    Rabbit* a = world.rabbits[0];
+    Rabbit* b = world.rabbits[1];
+    a->act(world);
+    b->act(world);
+    check(a->x == 5 && a->y == 6 && b->x == 10 && b->y == 10,
+          "물 막힘: 동물은 물 칸으로 이동하지 않는다");
+}
+
+void testNoGrassOnWater() {
+    World world;
+    world.loadMap("Sources/Maps/river.txt");
+    bool ok = true;
+    for (int t = 0; t < 50; t++) {
+        world.regrowGrass();
+    }
+    for (int y = 0; y < HEIGHT; y++)
+        for (int x = 0; x < WIDTH; x++)
+            if (world.terrain[y][x] == WATER && world.grass[y][x]) ok = false;
+    check(ok, "물과 풀: 물 칸에는 풀이 자라지 않는다");
+}
+
+void testPlaceAvoidsWater() {
+    World world;
+    world.loadMap("Sources/Maps/river.txt");
+    world.addRabbits(RABBIT_COUNT);
+    world.addFoxes(FOX_COUNT);
+    bool ok = true;
+    for (Rabbit* r : world.rabbits) if (world.terrain[r->y][r->x] == WATER) ok = false;
+    for (Fox* f : world.foxes) if (world.terrain[f->y][f->x] == WATER) ok = false;
+    check(ok, "처음 배치와 물: 토끼와 여우를 물 위에 놓지 않는다");
+}
+
+void testRiverLongRun() {
+    World world;
+    world.loadMap("Sources/Maps/river.txt");
+    world.addRabbits(RABBIT_COUNT);
+    world.addFoxes(FOX_COUNT);
+    bool ok = true;
+    for (int turn = 0; turn < 300 && ok; turn++) {
+        world.step();
+        for (Rabbit* r : world.rabbits) if (world.terrain[r->y][r->x] == WATER) ok = false;
+        for (Fox* f : world.foxes) if (world.terrain[f->y][f->x] == WATER) ok = false;
+    }
+    check(ok, "강 맵 300턴: 어떤 동물도 물 위에 있지 않다");
+}
+
 // ---------- 전체 시뮬레이션 ----------
 void testLongRun() {
     World world;
@@ -308,6 +370,12 @@ int main() {
     testLoadMapMissing();
     testLoadMapShortAndUnknown();
     testProvidedMaps();
+
+    testWaterBlocksMove();
+    testNoGrassOnWater();
+    testPlaceAvoidsWater();
+    testRiverLongRun();
+
     testLongRun();
     
     cout << "====================================" << endl;

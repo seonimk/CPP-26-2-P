@@ -42,8 +42,10 @@ bool World::loadMap(string filename) {
             if ( c == WATER || c == TREE || c == BURROW) {
                 terrain[y][x] = c;
             }
-            else {
-                terrain[y][x] = LAND;    // '.', 줄 끝 문자, 모르는 글자는 모두 땅
+            else { terrain[y][x] = LAND; }   // '.', 줄 끝 문자, 모르는 글자는 모두 땅
+            
+            if (!canGrow(x, y)) {
+                grass[y][x] = false;     // 물이나 토끼 굴에는 처음부터 풀이 없다
             }
         }
     }
@@ -67,7 +69,7 @@ void World::addRabbits(int count) {
     while (added < count) {
         int x = rand() % WIDTH;
         int y = rand() % HEIGHT;
-        if (cell[y][x] == nullptr) {
+        if (cell[y][x] == nullptr && canWalk(x, y)) {       // 물 위에는 놓지 않는다
             Rabbit* r = new Rabbit(x, y, RABBIT_ENERGY);
             r -> age = RABBIT_ADULT_AGE;    // 처음 배치하는 토끼는 성체로 시작
             rabbits.push_back(r);           // 목록에도 넣고
@@ -82,6 +84,16 @@ bool World::inside(int x, int y) {
     return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
 }
 
+// 동물이 들어갈 수 있는 칸 : 격자 안이고 물이 아닌 칸 ( 범위 검사를 먼저 하기 )
+bool World::canWalk(int x, int y) {
+    return inside(x, y) && terrain[y][x] != WATER;
+}
+
+// 풀이 자랄 수 있는 칸 : 땅과 숲 ( 물과 토끼 굴에는 자라지 않음 )
+bool World::canGrow(int x, int y) {
+    return terrain[y][x] == LAND || terrain[y][x] == TREE;
+}
+
 // 상하좌우 중 격자 안이고 비어 있는 칸 하나를 무작위로 골라 (nx, ny)에 담기
 bool World::randomEmptyNeighbor(int x, int y, int& nx, int& ny) {
     int dx[4] = {1, -1, 0, 0};
@@ -92,7 +104,7 @@ bool World::randomEmptyNeighbor(int x, int y, int& nx, int& ny) {
         int tx = x + dx[i];
         int ty = y + dy[i];
         // 범위 검사
-        if (inside(tx, ty) && cell[ty][tx] == nullptr && foxCell[ty][tx] == nullptr) {
+        if (canWalk(tx, ty) && cell[ty][tx] == nullptr && foxCell[ty][tx] == nullptr) {
             candidates.push_back(i);
         }
     }
@@ -160,7 +172,7 @@ void World::addFoxes(int count) {
     while (added < count) {
         int x = rand() % WIDTH;
         int y = rand() % HEIGHT;
-        if (cell[y][x] == nullptr && foxCell[y][x] == nullptr) {
+        if (cell[y][x] == nullptr && foxCell[y][x] == nullptr && canWalk(x, y)) {
             Fox* f = new Fox(x, y, FOX_ENERGY);
             f -> age = FOX_ADULT_AGE;   // 처음 배치하는 여우는 성체로 시작
             foxes.push_back(f);
@@ -195,7 +207,7 @@ void World::killFox(Fox* f) {
 void World::regrowGrass() {
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
-            if (!grass[y][x] && (rand() % 100) < GRASS_REGROW) {
+            if (!grass[y][x] && canGrow(x, y) && (rand() % 100) < GRASS_REGROW) {
                 grass[y][x] = true;
             }
         }
@@ -233,6 +245,10 @@ void World::Print(int turn) {
                 screen += "🦊";     // 여우를 가장 먼저 확인
             else if (cell[y][x] != nullptr)
                 screen += "🐰";     // 그다음 토끼
+            else if (terrain[y][x] == WATER)
+                screen += "🌊";     // 물
+            else if (terrain[y][x] == TREE)
+                screen += "🌳";     // 나무
             else if (grass[y][x])
                 screen += "🌱";
             else

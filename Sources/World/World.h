@@ -23,8 +23,11 @@ public:
 
     bool loadMap(string filename);  // 맵 파일을 읽어 지형을 만든다. (성공하면 true)
     
-    void addRabbits(int count);  // 토끼를 count마리 추가
+    void addRabbits(int count);     // 토끼를 count마리 추가
     bool inside(int x, int y);
+    bool canWalk(int x, int y);     // 동물이 들어갈 수 있는 칸인지 (격자 안 + 물이 아님)
+    bool canGrow(int x, int y);     // 풀이 자랄 수 있는 칸인지 (땅, 숲)
+
     bool randomEmptyNeighbor(int x, int y, int& nx, int& ny);
     void moveRabbit(Rabbit* r, int nx, int ny);
 

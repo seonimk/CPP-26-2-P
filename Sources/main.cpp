@@ -26,7 +26,20 @@ int main(int argc, char* argv[]) {
     string exePath = argv[0];
     string folder = exePath.substr(0, exePath.find_last_of("\\/") + 1);     // 마지막 \ 또는 / 까지
 
-    string mapFile = folder + "Maps/meadow.txt";
+    // 실행할 때 붙이는 말 : 맵 이름(meadow, river, forest)과 console
+    // 예) eco.exe river            -> 강 맵, 그래픽 창
+    //     eco.exe forest console   -> 숲 맵, 콘솔 모드
+    string mapName = "meadow";      // 아무것도 안 붙이면 초원 맵
+    bool console = false;
+
+    for (int i = 1; i < argc; i++) {
+        string arg = argv[i];
+        // console 을 붙이면 콘솔 모드, 아니면 그래픽 창
+        if (arg == "console") { console = true; }
+        else { mapName = arg; }
+    }
+    
+    string mapFile = folder + "Maps/" + mapName + ".txt";
 
     World world;
     if (world.loadMap(mapFile)) {
@@ -39,7 +52,7 @@ int main(int argc, char* argv[]) {
     world.addFoxes(FOX_COUNT);       // 여우 배치
 
     // 실행할 때 "console" 을 붙이면 콘솔 모드, 아니면 그래픽 창
-    if (argc > 1 && string(argv[1]) == "console") {
+    if (console) {
         runConsole(world);
     }
     else {
