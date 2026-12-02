@@ -28,7 +28,7 @@ public:
     bool canWalk(int x, int y);     // 동물이 들어갈 수 있는 칸인지 (격자 안 + 물이 아님)
     bool canGrow(int x, int y);     // 풀이 자랄 수 있는 칸인지 (땅, 숲)
 
-    bool randomEmptyNeighbor(int x, int y, int& nx, int& ny, bool fox = false);   // fox 면 토끼 굴 칸은 뺀다S
+    bool randomEmptyNeighbor(int x, int y, int& nx, int& ny, bool fox = false);   // fox 면 토끼 굴 칸은 뺀다
     void moveRabbit(Rabbit* r, int nx, int ny);
 
     void addRabbitAt(int x, int y, int energy);  // (x, y)에 토끼 한 마리 추가
