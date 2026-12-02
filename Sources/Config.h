@@ -30,3 +30,6 @@ const char LAND = '.';      // 땅
 const char WATER = '~';     // 물
 const char TREE = 'T';      // 나무 (숲)
 const char BURROW = 'o';    // 토끼 굴
+
+// 지형 규칙
+const int TREE_CATCH = 50;  // 나무 칸에 숨은 토끼를 잡을 확률(%)

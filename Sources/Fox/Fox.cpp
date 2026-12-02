@@ -1,4 +1,5 @@
 #include "Fox.h"
+#include <cstdlib>     // rand
 #include "../World/World.h"
 #include "../Rabbit/Rabbit.h"
 
@@ -22,6 +23,10 @@ void Fox::act(World& world) {
         int tx = x + dx[i];
         int ty = y + dy[i];
         if (world.inside(tx, ty) && world.cell[ty][tx] != nullptr) {
+            // 나무 칸의 토끼는 숨기 쉬워서 TREE_CATCH 확률로만 잡힌다 -> 놓치면 다른 쪽 토끼를 본다.
+            if (world.terrain[ty][tx] == TREE && rand() % 100 >= TREE_CATCH) {
+                continue;       // 토끼를 못 잡음
+            }
             world.killRabbit(world.cell[ty][tx]);   // 토끼 죽음 처리 (칸도 비워짐)
             
             world.moveFox(this, tx, ty);            // 빈 칸이 된 그 자리로 이동

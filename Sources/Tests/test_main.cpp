@@ -319,6 +319,41 @@ void testRiverLongRun() {
     }
     check(ok, "강 맵 300턴: 어떤 동물도 물 위에 있지 않다");
 }
+// ---------- 기능 6 : 나무 ----------
+void testTreeHalfCatch() {
+    int caught = 0;
+    for (int i = 0; i < 1000; i++) {      // 같은 상황을 1000번 반복해서 잡힌 횟수를 센다
+        World world;
+        clearGrass(world);
+        world.terrain[5][6] = TREE;       // 토끼는 나무 칸에
+        world.addRabbitAt(6, 5, 3);
+        world.addFoxAt(5, 5, 10);
+        world.foxes[0]->act(world);
+        if (!world.rabbits[0]->alive) caught++;
+        world.removeDead();
+    }
+    check(caught > 400 && caught < 600, "나무 숨기 : 나무 칸의 토끼는 약 절반만 잡힌다");
+}
+
+void testTreeFailMoves() {
+    // 나무 칸 토끼를 놓쳐도 여우는 굶지 않고 다른 빈 칸으로 움직인다 (사냥 실패 = 이동)
+    bool ok = true;
+    for(int i = 0; i < 100; i++) {
+        World world;
+        clearGrass(world);
+        world.terrain[5][6] = TREE;       // 토끼는 나무 칸에
+        world.addRabbitAt(6, 5, 3);
+        world.addFoxAt(5, 5, 10);
+        Fox* f = world.foxes[0];
+        f->act(world);
+        // 놓쳤는데 제자리면 실패
+        if (world.rabbits[0] -> alive && f -> x == 5 && f -> y == 5) ok = false;
+        // 놓쳤으면 에너지를 얻지 않는다.
+        if (world.rabbits[0] -> alive && f -> energy != 10 - 1) ok = false;
+        world.removeDead();
+    }
+    check(ok, "나무 사냥 실패 : 놓치면 에너지를 얻지 못하고 다른 빈 칸으로 이동한다");
+}
 
 // ---------- 전체 시뮬레이션 ----------
 void testLongRun() {
@@ -375,6 +410,9 @@ int main() {
     testNoGrassOnWater();
     testPlaceAvoidsWater();
     testRiverLongRun();
+
+    testTreeHalfCatch();
+    testTreeFailMoves();
 
     testLongRun();
     
