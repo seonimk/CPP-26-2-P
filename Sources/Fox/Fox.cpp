@@ -23,6 +23,10 @@ void Fox::act(World& world) {
         int tx = x + dx[i];
         int ty = y + dy[i];
         if (world.inside(tx, ty) && world.cell[ty][tx] != nullptr) {
+            // 토끼 굴 안의 토끼는 잡을 수 없다 (여우는 굴에 못 들어감)
+            if (world.terrain[ty][tx] == BURROW) {
+                continue;
+            }
             // 나무 칸의 토끼는 숨기 쉬워서 TREE_CATCH 확률로만 잡힌다 -> 놓치면 다른 쪽 토끼를 본다.
             if (world.terrain[ty][tx] == TREE && rand() % 100 >= TREE_CATCH) {
                 continue;       // 토끼를 못 잡음
@@ -38,12 +42,12 @@ void Fox::act(World& world) {
 
     // 2) 사냥하지 못했으면 빈 칸으로 무작위 이동
     int nx, ny;
-    if (!ate && world.randomEmptyNeighbor(x, y, nx, ny)) {
+    if (!ate && world.randomEmptyNeighbor(x, y, nx, ny, true)) {
         world.moveFox(this, nx, ny);
     }
 
-    // 3) 번식 : 에너지가 충분하고 옆에 빈 칸이 있으면 에너지를 반으로 나눠 새끼들을 낳는다.
-    if (isAdult() && energy >= FOX_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny)) {
+    // 3) 번식 : 에너지가 충분하고 옆에 빈 칸이 있으면 에너지를 반으로 나눠 새끼를 낳는다
+    if (isAdult() && energy >= FOX_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny, true)) {
         energy /= 2;
         world.addFoxAt(nx, ny, energy);
     }

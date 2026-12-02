@@ -28,7 +28,7 @@ public:
     bool canWalk(int x, int y);     // 동물이 들어갈 수 있는 칸인지 (격자 안 + 물이 아님)
     bool canGrow(int x, int y);     // 풀이 자랄 수 있는 칸인지 (땅, 숲)
 
-    bool randomEmptyNeighbor(int x, int y, int& nx, int& ny);
+    bool randomEmptyNeighbor(int x, int y, int& nx, int& ny, bool fox = false);   // fox 면 토끼 굴 칸은 뺀다S
     void moveRabbit(Rabbit* r, int nx, int ny);
 
     void addRabbitAt(int x, int y, int energy);  // (x, y)에 토끼 한 마리 추가
@@ -40,7 +40,7 @@ public:
     void addFoxAt(int x, int y, int energy);     // (x, y)에 여우 한마리 추가
     void killFox(Fox* f);                        // 여우 죽음 표시 + 격자에서 비우기 
 
-    void regrowGrass();     // 풀이 없는 칸에 매 턴 풀이 다시 날 확률(%)
+    void regrowGrass();     // 풀이 없는 칸(땅, 숲)에 GRASS_REGROW % 확률로 풀이 다시 난다
     void step();
     void Print(int turn);
 };

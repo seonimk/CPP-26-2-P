@@ -52,7 +52,7 @@ bool World::loadMap(string filename) {
     return true;
 }
 
-// new로 만든 토끼들을 모두 delete
+// new로 만든 토끼와 여우를 모두 delete
 World::~World() {
     for (Rabbit* r : rabbits) {
         delete r;
@@ -94,8 +94,8 @@ bool World::canGrow(int x, int y) {
     return terrain[y][x] == LAND || terrain[y][x] == TREE;
 }
 
-// 상하좌우 중 격자 안이고 비어 있는 칸 하나를 무작위로 골라 (nx, ny)에 담기
-bool World::randomEmptyNeighbor(int x, int y, int& nx, int& ny) {
+// 상하좌우 중 동물이 들어갈 수 있고(격자 안, 물 아님) 토끼도 여우도 없는 칸 하나를 무작위로 골라 (nx, ny)에 담기
+bool World::randomEmptyNeighbor(int x, int y, int& nx, int& ny, bool fox) {
     int dx[4] = {1, -1, 0, 0};
     int dy[4] = {0, 0, 1, -1};
     vector<int> candidates;
@@ -103,8 +103,11 @@ bool World::randomEmptyNeighbor(int x, int y, int& nx, int& ny) {
     for (int i = 0; i < 4; i++) {
         int tx = x + dx[i];
         int ty = y + dy[i];
-        // 범위 검사
+        // canWalk 가 범위 검사와 물 검사를 함께 한다
         if (canWalk(tx, ty) && cell[ty][tx] == nullptr && foxCell[ty][tx] == nullptr) {
+            if (fox && terrain[ty][tx] == BURROW) {
+                continue;   // 토끼 굴은 토끼만 들어갈 수 있다
+            }
             candidates.push_back(i);
         }
     }
@@ -172,7 +175,7 @@ void World::addFoxes(int count) {
     while (added < count) {
         int x = rand() % WIDTH;
         int y = rand() % HEIGHT;
-        if (cell[y][x] == nullptr && foxCell[y][x] == nullptr && canWalk(x, y)) {
+        if (cell[y][x] == nullptr && foxCell[y][x] == nullptr && canWalk(x, y) && terrain[y][x] != BURROW) { 
             Fox* f = new Fox(x, y, FOX_ENERGY);
             f -> age = FOX_ADULT_AGE;   // 처음 배치하는 여우는 성체로 시작
             foxes.push_back(f);
@@ -203,7 +206,7 @@ void World::killFox(Fox* f) {
     foxCell[f->y][f->x] = nullptr;
 }
 
-// 풀이 없는 칸에 매 턴 GRASS_REGROW 확률로 풀이 다시 날 확률(%)
+// 풀이 없는 칸 중 풀이 자랄 수 있는 칸(땅, 숲)에 매 턴 GRASS_REGROW % 확률로 풀이 다시 난다
 void World::regrowGrass() {
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
@@ -215,7 +218,7 @@ void World::regrowGrass() {
 }
 
 // 한 턴 진행
-// 토끼들이 행동한 뒤 죽은 토끼를 치우고 풀이 자란다.
+// 토끼 -> 여우 순서로 행동한 뒤, 죽은 토끼·여우를 치우고 풀이 자란다
 void World::step() {
     // 이번 턴 시작할 때의 토끼만 행동 (새끼는 다음 턴부터)
     vector<Rabbit*> current = rabbits;

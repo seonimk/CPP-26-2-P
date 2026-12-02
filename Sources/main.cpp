@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
 
     for (int i = 1; i < argc; i++) {
         string arg = argv[i];
-        // console 을 붙이면 콘솔 모드, 아니면 그래픽 창
+        // "console" 이면 콘솔 모드, 그 밖의 말은 맵 이름
         if (arg == "console") { console = true; }
         else { mapName = arg; }
     }

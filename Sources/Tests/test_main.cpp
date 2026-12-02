@@ -258,7 +258,7 @@ void testProvidedMaps() {
           "기본 맵 3개 : 초원 · 강 · 숲 맵을 모두 불러오고 각 맵의 특징이 맞다");
 }
 
-// ---------- 기능 5 : 물 규칙 ----------
+// ---------- 기능 4 : 물 규칙 ----------
 void testWaterBlocksMove() {
     World world;
     clearGrass(world);
@@ -319,7 +319,7 @@ void testRiverLongRun() {
     }
     check(ok, "강 맵 300턴: 어떤 동물도 물 위에 있지 않다");
 }
-// ---------- 기능 6 : 나무 ----------
+// ---------- 기능 4 : 나무 ----------
 void testTreeHalfCatch() {
     int caught = 0;
     for (int i = 0; i < 1000; i++) {      // 같은 상황을 1000번 반복해서 잡힌 횟수를 센다
@@ -354,8 +354,51 @@ void testTreeFailMoves() {
     }
     check(ok, "나무 사냥 실패 : 놓치면 에너지를 얻지 못하고 다른 빈 칸으로 이동한다");
 }
+// ---------- 기능 4 : 토끼 굴 ----------
+void testBurrowSafe() {
+    World world;
+    clearGrass(world);
+    world.terrain[5][6] = BURROW;       // 토끼 굴 안에
+    world.addRabbitAt(6, 5, 3);
+    world.addFoxAt(5, 5, 10);
+    world.foxes[0]->act(world);
+    check(world.rabbits[0] -> alive && world.foxCell[5][6] == nullptr, "토끼 굴 : 굴 안의 토끼는 여우에게 잡히지 않는다");
+}
 
-// ---------- 전체 시뮬레이션 ----------
+void testBurrowRabbitOnly() {
+    World world;
+    clearGrass(world);
+    world.terrain[5][6] = BURROW;       // 오른쪽만 굴, 나머지 세 방향은 물
+    world.terrain[5][4] = WATER;
+    world.terrain[4][5] = WATER;
+    world.terrain[6][5] = WATER;
+    world.addFoxAt(5, 5, 10);
+    world.foxes[0]->act(world);
+    bool foxStayed = (world.foxes[0]->x == 5);      // 갈 곳이 굴뿐이면 여우는 제자리
+    
+    world.addRabbitAt(5, 8, 3);         // 토끼는 굴로 들어갈 수 있다
+    world.terrain[8][6] = BURROW;
+    world.terrain[8][4] = WATER;
+    world.terrain[7][5] = WATER;
+    world.terrain[9][5] = WATER;
+    world.rabbits[0]->act(world);
+    check(foxStayed && world.rabbits[0]->x == 6, "토끼 굴 : 토끼만 들어갈 수 있고 여우는 들어가지 못한다");
+}
+
+void testForestNoFoxInBurrow() {
+    World world;
+    world.loadMap("Sources/Maps/forest.txt");
+    world.addRabbits(RABBIT_COUNT);
+    world.addFoxes(FOX_COUNT);
+    bool ok = true;
+    for (int turn = 0; turn < 300 && ok; turn++) {
+        world.step();
+        for (Fox* f : world.foxes) if (world.terrain[f->y][f->x] == BURROW) ok = false;
+    }
+    check(ok, "숲 맵 300턴: 어떤 여우도 토끼 굴에 있지 않다");
+}
+
+// ---------- 전체 시뮬레이션 -----------
 void testLongRun() {
     World world;
     world.addRabbits(RABBIT_COUNT);
@@ -413,6 +456,10 @@ int main() {
 
     testTreeHalfCatch();
     testTreeFailMoves();
+
+    testBurrowSafe();
+    testBurrowRabbitOnly();
+    testForestNoFoxInBurrow();
 
     testLongRun();
     
