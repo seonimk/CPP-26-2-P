@@ -398,9 +398,52 @@ void testForestNoFoxInBurrow() {
     check(ok, "숲 맵 300턴: 어떤 여우도 토끼 굴에 있지 않다");
 }
 
+// ---------- 기능 4 : 물과 갈증 ----------
+void testThirstDeath() {
+    World world;
+    fillGrass(world);
+    world.addRabbitAt(5, 5, 100);
+    world.addFoxAt(15, 5, 100);
+    // 한 턴만 더 못 마시면 죽음
+    world.rabbits[0] -> thirst = THIRST_MAX;
+    world.foxes[0] -> thirst = THIRST_MAX ;
+
+    world.step();
+    check(world.rabbits.empty() && world.foxes.empty(), "갈증 : 너무 오래 물을 못 마시면 토끼와 여우 모두 죽는다");
+}
+
+void testDrinkWater() {
+    World world;
+    clearGrass(world);
+    world.terrain[5][6] = WATER;      // 사방이 물이라 움직이지 못하고 제자리에서 마신다.
+    world.terrain[5][4] = WATER;
+    world.terrain[4][5] = WATER;
+    world.terrain[6][5] = WATER;
+
+    world.addRabbitAt(5, 5, 10);
+    // 한 턴만 더 못 마시면 죽음
+    world.rabbits[0] -> thirst = THIRST_MAX;
+
+    world.step();
+    check(world.rabbits.size() == 1 && world.rabbits[0]->thirst == 0,
+          "물 마시기 : 옆에 물이 있으면 갈증이 0이 된다.");
+}
+
+void testThirstyGoesToWater() {
+    World world;
+    clearGrass(world);
+    world.terrain[5][15] = WATER;       // 물은 오른쪽 멀리
+    world.addRabbitAt(5, 5, 10);
+    Rabbit* r = world.rabbits[0];
+    r->thirst = THIRST_MAX / 2 + 1;     // 목마른 상태
+    r->act(world);
+    check(r->x == 6 && r->y == 5, "목마르면 : 가장 가까운 물 쪽으로 한 칸 움직인다");
+}
+
 // ---------- 전체 시뮬레이션 -----------
 void testLongRun() {
     World world;
+    world.loadMap("Sources/Maps/meadow.txt");   // 물이 없으면 모두 목말라 죽으므로 연못이 있는 맵에서
     world.addRabbits(RABBIT_COUNT);
     world.addFoxes(FOX_COUNT);
     bool ok = true;
@@ -460,6 +503,10 @@ int main() {
     testBurrowSafe();
     testBurrowRabbitOnly();
     testForestNoFoxInBurrow();
+
+    testThirstDeath();
+    testDrinkWater();
+    testThirstyGoesToWater();
 
     testLongRun();
     

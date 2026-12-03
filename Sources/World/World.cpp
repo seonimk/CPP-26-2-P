@@ -89,6 +89,44 @@ bool World::canWalk(int x, int y) {
     return inside(x, y) && terrain[y][x] != WATER;
 }
 
+// 가장 가까운 물 칸까지의 거리 : 가로 차이 + 세로 차이 중 가장 작은 값 (물이 없으면 아주 큰 값)
+int World::waterDistance(int x, int y) {
+    int best = WIDTH + HEIGHT;
+    for (int wy = 0; wy < HEIGHT; wy++) {
+        for (int wx = 0; wx < WIDTH; wx++) {
+            if (terrain[wy][wx] == WATER) {
+                int d = abs(wx - x) + abs(wy - y);
+                if (d < best) {
+                    best = d;
+                }
+            }
+        }
+    }
+    return best;
+}
+
+// 물 쪽으로 한 칸 : 들어갈 수 있는 빈 이웃 칸 중 물까지 거리가 가장 많이 줄어드는 칸을 (nx, ny)에 담기
+bool World::towardWater(int x, int y, int& nx, int& ny, bool fox) {
+    int dx[4] = {1, -1, 0, 0};
+    int dy[4] = {0, 0, 1, -1};
+    int best = waterDistance(x, y);
+    bool found = false;
+    for (int i = 0; i < 4; i++) {
+        int tx = x + dx[i];
+        int ty = y + dy[i];
+        if (!canWalk(tx, ty) || cell[ty][tx] != nullptr || foxCell[ty][tx] != nullptr) continue;
+        if (fox && terrain[ty][tx] == BURROW) continue;
+        int d = waterDistance(tx, ty);
+        if (d < best) {
+            best = d;
+            nx = tx;
+            ny = ty;
+            found = true;
+        }
+    }
+    return found;
+}
+
 // 풀이 자랄 수 있는 칸 : 땅과 숲 ( 물과 토끼 굴에는 자라지 않음 )
 bool World::canGrow(int x, int y) {
     return terrain[y][x] == LAND || terrain[y][x] == TREE;

@@ -21,12 +21,16 @@ public:
     World();
     ~World();
 
-    bool loadMap(string filename);  // 맵 파일을 읽어 지형을 만든다. (성공하면 true)
+    bool loadMap(string filename);      // 맵 파일을 읽어 지형을 만든다. (성공하면 true)
     
-    void addRabbits(int count);     // 토끼를 count마리 추가
+    void addRabbits(int count);         // 토끼를 count마리 추가
     bool inside(int x, int y);
-    bool canWalk(int x, int y);     // 동물이 들어갈 수 있는 칸인지 (격자 안 + 물이 아님)
-    bool canGrow(int x, int y);     // 풀이 자랄 수 있는 칸인지 (땅, 숲)
+    bool canWalk(int x, int y);         // 동물이 들어갈 수 있는 칸인지 (격자 안 + 물이 아님)
+    
+    int waterDistance(int x, int y);    // 가장 가까운 물 칸까지 거리 (상하좌우 칸 수)
+    bool towardWater(int x, int y, int& nx, int& ny, bool fox = false);  // 물에 더 가까워지는 빈 칸 하나 (없으면 false)
+
+    bool canGrow(int x, int y);         // 풀이 자랄 수 있는 칸인지 (땅, 숲)
 
     bool randomEmptyNeighbor(int x, int y, int& nx, int& ny, bool fox = false);   // fox 면 토끼 굴 칸은 뺀다
     void moveRabbit(Rabbit* r, int nx, int ny);
