@@ -34,3 +34,5 @@ const char BURROW = 'o';    // 토끼 굴
 // 지형 규칙
 const int TREE_CATCH = 50;  // 나무 칸에 숨은 토끼를 잡을 확률(%)
 const int THIRST_MAX = 30;  // 이 턴 수보다 오래 물을 못 마시면 목말라 죽는다.
+
+const int DROUGHT_EVERY = 50; // 이 턴마다 멈추고 가뭄을 일으킬지 묻는다.

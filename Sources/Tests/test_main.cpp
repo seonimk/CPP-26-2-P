@@ -440,6 +440,15 @@ void testThirstyGoesToWater() {
     check(r->x == 6 && r->y == 5, "목마르면 : 가장 가까운 물 쪽으로 한 칸 움직인다");
 }
 
+// ---------- 기능 4 : 가뭄 ----------
+void testDrought() {
+    World world;
+    world.loadMap("Sources/Maps/meadow.txt");
+    int before = countTerrain(world, WATER);
+    world.drought();
+    check(countTerrain(world, WATER) == before - before / 2 , "가뭄 : 물 칸 절반이 말라 땅이 된다");
+}
+
 // ---------- 전체 시뮬레이션 -----------
 void testLongRun() {
     World world;
@@ -467,7 +476,6 @@ int main() {
 
     cout << "====== 생태계 시뮬레이터 테스트 ======" << endl;
     testGrassRegrow();
-
     testAddRabbits();
     testRabbitMove();
     testRabbitEat();
@@ -508,6 +516,10 @@ int main() {
     testDrinkWater();
     testThirstyGoesToWater();
 
+    // 가뭄 규칙
+    testDrought();
+
+    // 전체 시뮬레이션
     testLongRun();
     
     cout << "====================================" << endl;

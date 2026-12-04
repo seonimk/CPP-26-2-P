@@ -84,7 +84,7 @@ void drawFox(int px, int py, float size) {
 }
 
 // 격자, 동물, 상태 표시줄을 한 화면 그린다
-void drawWorld(World& world, int turn, bool paused) {
+void drawWorld(World& world, int turn, bool paused, bool asking) {
     ClearBackground(SOIL);
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
@@ -118,7 +118,12 @@ void drawWorld(World& world, int turn, bool paused) {
     DrawRectangle(0, by, WIDTH * CELL, BAR, {40, 40, 40, 255});
     DrawText(TextFormat("Turn %d    Rabbits %d (young %d)    Foxes %d (young %d)%s", turn, (int)world.rabbits.size(), youngRabbits,
              (int)world.foxes.size(), youngFoxes, turn >= MAX_TURNS ? "    [END]" : (paused ? "    [PAUSED]" : "")), 12, by + 12, 20, RAYWHITE);
-    DrawText("Small = young   |   SPACE: pause   UP/DOWN: speed   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
+    if (asking) {
+        DrawText("DROUGHT?   Y: half of the water dries up   N: no", 12, by + 42, 16, YELLOW);
+    }
+    else {
+        DrawText("Small = young   |   SPACE: pause   UP/DOWN: speed   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
+    }
 }
 
 void runGui(World& world) {
@@ -131,24 +136,39 @@ void runGui(World& world) {
     float timer = 0;        // 지난 턴 이후 흐른 시간(초)
     float interval = 0.3f;  // 몇 초마다 한 턴 진행할지
     bool paused = false;
+    bool asking = false;    // 가뭄을 일으킬지 묻는 중인지 (답할 때까지 턴이 멈춘다)
 
     while (!WindowShouldClose()) {              // ESC 나 X 버튼을 누를 때까지
         // 1) 키 입력
         if (IsKeyPressed(KEY_SPACE)) paused = !paused;
         if (IsKeyPressed(KEY_UP) && interval > 0.05f) interval /= 1.5f;    // 빠르게
         if (IsKeyPressed(KEY_DOWN) && interval < 2.0f) interval *= 1.5f;   // 느리게
+          // 가뭄 일으키기
+        if (asking && IsKeyPressed(KEY_Y)) {
+            world.drought();
+            asking = false;
+        }
+          // 가뭄 없이 계속
+        if (asking && IsKeyPressed(KEY_N)) {
+            asking = false;
+        }
 
         // 2) 시간이 interval 만큼 지나면 한 턴 진행
         timer += GetFrameTime();
-        if (!paused && turn < MAX_TURNS && timer >= interval) {
+          // 턴 진행 조건
+        if (!paused && !asking && turn < MAX_TURNS && timer >= interval) {
             timer = 0;
             world.step();
             turn++;
+            if (turn % DROUGHT_EVERY == 0 && turn < MAX_TURNS) {
+                // DROUGHT_EVERY 턴마다 멈추고 물어본다
+                asking = true;
+            }
         }
 
         // 3) 그리기
         BeginDrawing();
-        drawWorld(world, turn, paused);
+        drawWorld(world, turn, paused, asking);
         EndDrawing();
     }
     CloseWindow();

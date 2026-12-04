@@ -45,6 +45,7 @@ public:
     void killFox(Fox* f);                        // 여우 죽음 표시 + 격자에서 비우기 
 
     void regrowGrass();     // 풀이 없는 칸(땅, 숲)에 GRASS_REGROW % 확률로 풀이 다시 난다
+    void drought();        // 가뭄 : 물 칸 절반이 말라 땅이 된다.
     void step();
     void Print(int turn);
 };

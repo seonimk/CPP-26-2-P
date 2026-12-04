@@ -255,6 +255,29 @@ void World::regrowGrass() {
     }
 }
 
+// 가뭄 : 물 칸 중 절반을 무작위로 골라 땅으로 바꾼다
+void World::drought() {
+    int water = 0;
+    for (int y = 0; y < HEIGHT; y++) {
+        for (int x = 0; x < WIDTH;x++) {
+            if (terrain[y][x] == WATER) {
+                water++;
+            }
+        }
+    }
+
+    int dried = 0;
+    // 처음 배치처럼 무작위 칸을 골라 물이면 말린다.
+    while (dried < water / 2) {
+        int x = rand() % WIDTH;
+        int y = rand() % HEIGHT;
+        if (terrain[y][x] == WATER) {
+            terrain[y][x] = LAND;
+            dried++;
+        }
+    }
+}
+
 // 한 턴 진행
 // 토끼 -> 여우 순서로 행동한 뒤, 죽은 토끼·여우를 치우고 풀이 자란다
 void World::step() {
