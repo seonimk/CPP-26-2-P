@@ -21,6 +21,12 @@ public:
     vector<int> rabbitLog;          // 턴마다 토끼 수 기록 (기능5)
     vector<int> foxLog;             // 턴마다 여우 수 기록
 
+    // 설정값 (기능6 설정 메뉴에서 바꿀 수 있다. 처음에는 Config.h의 기본값)
+    int grassRegrow;                // 풀 재생 확률(%)
+    int rabbitBirth;                // 토끼 번식 기준 에너지
+    int foxBirth;                   // 여우 번식 기준 에너지
+    int maxTurns;                   // 진행할 턴 수
+
     World();
     ~World();
 
@@ -47,8 +53,9 @@ public:
     void addFoxAt(int x, int y, int energy);     // (x, y)에 여우 한마리 추가
     void killFox(Fox* f);                        // 여우 죽음 표시 + 격자에서 비우기 
 
-    void regrowGrass();     // 풀이 없는 칸(땅, 숲)에 GRASS_REGROW % 확률로 풀이 다시 난다
+    void regrowGrass();     // 풀이 없는 칸(땅, 숲)에 grassRegrow % 확률로 풀이 다시 난다
     void drought();        // 가뭄 : 물 칸 절반이 말라 땅이 된다.
     void step();
     void Print(int turn);
+    bool saveCsv(string filename);  // 턴별 개체 수를 CSV 파일로 저장 (성공하면 true)
 };

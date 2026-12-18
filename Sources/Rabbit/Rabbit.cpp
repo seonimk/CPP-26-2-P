@@ -35,7 +35,7 @@ void Rabbit::act(World& world) {
     }
 
     // 3) 번식 : 에너지가 충분하고 옆에 빈 칸이 있으면 에너지를 반으로 나눠 새끼를 낳는다
-    if (isAdult() && energy >= RABBIT_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny)) {
+    if (isAdult() && energy >= world.rabbitBirth && world.randomEmptyNeighbor(x, y, nx, ny)) {
         energy /= 2;
         world.addRabbitAt(nx, ny, energy);
     }

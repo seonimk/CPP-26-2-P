@@ -10,6 +10,12 @@ using namespace std;
 // 처음 풀 배치 : 칸마다 GRASS_START 확률로 풀이 있음
 // 동물 칸은 비워 둠
 World::World() {
+    // 설정값은 Config.h의 기본값으로 시작한다
+    grassRegrow = GRASS_REGROW;
+    rabbitBirth = RABBIT_BIRTH;
+    foxBirth = FOX_BIRTH;
+    maxTurns = MAX_TURNS;
+
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
             grass[y][x] = (rand() % 100) < GRASS_START;
@@ -244,11 +250,11 @@ void World::killFox(Fox* f) {
     foxCell[f->y][f->x] = nullptr;
 }
 
-// 풀이 없는 칸 중 풀이 자랄 수 있는 칸(땅, 숲)에 매 턴 GRASS_REGROW % 확률로 풀이 다시 난다
+// 풀이 없는 칸 중 풀이 자랄 수 있는 칸(땅, 숲)에 매 턴 grassRegrow % 확률로 풀이 다시 난다
 void World::regrowGrass() {
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
-            if (!grass[y][x] && canGrow(x, y) && (rand() % 100) < GRASS_REGROW) {
+            if (!grass[y][x] && canGrow(x, y) && (rand() % 100) < grassRegrow) {
                 grass[y][x] = true;
             }
         }
@@ -335,4 +341,18 @@ void World::Print(int turn) {
     }
     screen += "Turn: " + to_string(turn) + "   🐰 " + to_string(rabbits.size()) + "   🦊 " + to_string(foxes.size()) + "\n";
     cout << screen;
+}
+
+// 턴별 개체 수를 CSV 파일로 저장 (엑셀에서 열어 맵·조건별로 비교할 수 있다)
+bool World::saveCsv(string filename) {
+    ofstream file(filename);
+    if (!file.is_open()) {
+        return false;
+    }
+    file << "turn,rabbits,foxes" << endl;
+    for (int i = 0; i < (int)rabbitLog.size(); i++) {
+        file << i + 1 << "," << rabbitLog[i] << "," << foxLog[i] << endl;
+    }
+    file.close();
+    return true;
 }

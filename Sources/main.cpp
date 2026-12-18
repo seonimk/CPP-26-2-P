@@ -2,14 +2,15 @@
 #include <string>
 #include <cstdlib>
 #include <ctime>
+#include <stdexcept>  // invalid_argument, out_of_range
 #include <windows.h>    // SetConsoleOutputCP, Sleep
 #include "World/World.h"
 #include "Gui/Gui.h"
 using namespace std;
 
-// 콘솔 모드 : 예전처럼 이모지로 200턴 출력 (그래픽 창이 안 열릴 때 예비용)
+// 콘솔 모드 : 예전처럼 이모지로 설정한 턴 수만큼 출력 (그래픽 창이 안 열릴 때 예비용)
 void runConsole(World& world) {
-    for (int turn = 1; turn <= 200; turn++) {
+    for (int turn = 1; turn <= world.maxTurns; turn++) {
         world.step();
         system("cls");  // 화면 지우기
         world.Print(turn);
@@ -17,9 +18,32 @@ void runConsole(World& world) {
     }
 }
 
+// 숫자 하나를 입력받는다. 숫자가 아니거나 범위를 벗어나면 다시 묻는다 (기능6 설정 메뉴)
+int askNumber(string question, int value, int low, int high) {
+    while (true) {
+        cout << question << " [" << low << "~" << high << ", 기본 " << value << "] : ";
+        string input;
+        if (!(cin >> input)) {
+            return value;       // 더 읽을 입력이 없으면 기본값
+        }
+        try {
+            int n = stoi(input);    // 숫자가 아니면 invalid_argument 발생
+            if (n < low || n > high) {
+                throw out_of_range("범위를 벗어남");
+            }
+            return n;
+        }
+        catch (const invalid_argument& e) {
+            cout << "  숫자를 입력하세요." << endl;
+        }
+        catch (const out_of_range& e) {
+            cout << "  " << low << "~" << high << " 사이로 입력하세요." << endl;
+        }
+    }
+}
+
 int main(int argc, char* argv[]) {
     SetConsoleOutputCP(CP_UTF8);  // 콘솔 출력 UTF-8로 설정
-    srand(time(0));  // 난수 시드 초기화
 
     // 맵 파일 위치 : 실행 파일(eco.exe)이 있는 폴더의 Maps 폴더
     // 예) .\Sources\eco.exe 로 실행하면 .\Sources\Maps\meadow.txt
@@ -39,9 +63,35 @@ int main(int argc, char* argv[]) {
         else { mapName = arg; }
     }
     
-    string mapFile = folder + "Maps/" + mapName + ".txt";
+    // ---------- 기능6 : 설정 메뉴 ----------
+    int seed = time(0);                 // 설정을 바꾸지 않으면 매번 다른 시드
+    int rabbitCount = RABBIT_COUNT;
+    int foxCount = FOX_COUNT;
+
+    cout << "설정을 바꾸겠습니까? (y/n) : ";
+    string answer;
+    cin >> answer;
+    bool custom = (answer == "y" || answer == "Y");
+
+    if (custom) {
+        string maps[3] = {"meadow", "river", "forest"};
+        mapName = maps[askNumber("맵 (1 초원, 2 강, 3 숲)", 1, 1, 3) - 1];
+        rabbitCount = askNumber("처음 토끼 수", RABBIT_COUNT, 1, 100);
+        foxCount = askNumber("처음 여우 수", FOX_COUNT, 0, 30);
+        seed = askNumber("난수 시드", 1, 1, 999999);
+    }
+    srand(seed);    // World를 만들기 전에 시드를 정한다 (생성자가 rand로 풀을 깐다)
+    cout << "시드 : " << seed << " (같은 시드와 설정이면 같은 실험이 다시 나온다)" << endl;
 
     World world;
+    if (custom) {
+        world.grassRegrow = askNumber("풀 재생 확률(%)", GRASS_REGROW, 0, 100);
+        world.rabbitBirth = askNumber("토끼 번식 기준 에너지", RABBIT_BIRTH, 2, 100);
+        world.foxBirth = askNumber("여우 번식 기준 에너지", FOX_BIRTH, 2, 200);
+        world.maxTurns = askNumber("진행할 턴 수", MAX_TURNS, 1, 1000);
+    }
+
+    string mapFile = folder + "Maps/" + mapName + ".txt";
     if (world.loadMap(mapFile)) {
         cout << "맵을 불러왔습니다 : " << mapFile << endl;
     }
@@ -51,8 +101,8 @@ int main(int argc, char* argv[]) {
         cout << "맵 이름은 meadow, river, forest 중 하나로 입력하세요." << endl;
         return 1;
     }
-    world.addRabbits(RABBIT_COUNT);  // 토끼 배치
-    world.addFoxes(FOX_COUNT);       // 여우 배치
+    world.addRabbits(rabbitCount);  // 토끼 배치
+    world.addFoxes(foxCount);       // 여우 배치
 
     // 실행할 때 "console" 을 붙이면 콘솔 모드, 아니면 그래픽 창
     if (console) {
@@ -61,6 +111,14 @@ int main(int argc, char* argv[]) {
     else {
         runGui(world);
     }
-    
+
+    // ---------- 기능6 : 결과 CSV 저장 (맵 이름과 시드를 파일 이름에 넣어 조건별로 비교) ----------
+    string csvFile = folder + "result_" + mapName + "_" + to_string(seed) + ".csv";
+    if (world.saveCsv(csvFile)) {
+        cout << "결과를 저장했습니다 : " << csvFile << endl;
+    }
+    else {
+        cout << "결과를 저장하지 못했습니다 : " << csvFile << endl;
+    }
     return 0;
 }

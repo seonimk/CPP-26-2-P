@@ -503,6 +503,42 @@ void testPopulationLog() {
           "개체 수 기록 : 턴마다 한 번씩, 그 턴이 끝난 뒤의 마리 수를 기록한다");
 }
 
+// ---------- 설정값 (기능6) -----------
+void testSettings() {
+    World world;
+    clearGrass(world);
+    world.addRabbitAt(5, 5, RABBIT_BIRTH + 5);    // 기본값이면 번식할 에너지
+    world.rabbits[0]->age = RABBIT_ADULT_AGE;
+    world.rabbitBirth = 100;                      // 번식 기준을 높이면
+    world.grassRegrow = 100;                      // 풀 재생 확률을 100%로 하면
+    world.step();
+    int grassCount = 0;
+    for (int y = 0; y < HEIGHT; y++)
+        for (int x = 0; x < WIDTH; x++)
+            if (world.grass[y][x]) grassCount++;
+    check(world.rabbits.size() == 1 && grassCount == WIDTH * HEIGHT,     // 맵이 없으면 모두 땅이라 모든 칸에 풀
+          "설정값 : 번식 기준과 풀 재생 확률을 바꾸면 그 값대로 동작한다");
+}
+
+void testSaveCsv() {
+    World world;
+    world.rabbitLog.push_back(15);      // 1턴 : 토끼 15, 여우 3
+    world.foxLog.push_back(3);
+    world.rabbitLog.push_back(17);      // 2턴 : 토끼 17, 여우 2
+    world.foxLog.push_back(2);
+    bool saved = world.saveCsv("test_result.csv");
+
+    ifstream file("test_result.csv");
+    string header, line1, line2;
+    getline(file, header);
+    getline(file, line1);
+    getline(file, line2);
+    file.close();
+    remove("test_result.csv");          // 테스트용 파일 지우기
+    check(saved && header == "turn,rabbits,foxes" && line1 == "1,15,3" && line2 == "2,17,2",
+          "CSV 저장 : 첫 줄은 제목, 그다음부터 턴마다 한 줄씩 토끼와 여우 수를 저장한다");
+}
+
 // ---------- 전체 시뮬레이션 -----------
 void testLongRun() {
     World world;
@@ -580,6 +616,10 @@ int main() {
     
     // 개체 수 기록
     testPopulationLog();
+
+    // 설정값
+    testSettings();
+    testSaveCsv();
 
     // 전체 시뮬레이션
     testLongRun();

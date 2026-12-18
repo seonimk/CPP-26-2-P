@@ -56,7 +56,7 @@ void Fox::act(World& world) {
     }
 
     // 3) 번식 : 에너지가 충분하고 옆에 빈 칸이 있으면 에너지를 반으로 나눠 새끼를 낳는다
-    if (isAdult() && energy >= FOX_BIRTH && world.randomEmptyNeighbor(x, y, nx, ny, true)) {
+    if (isAdult() && energy >= world.foxBirth && world.randomEmptyNeighbor(x, y, nx, ny, true)) {
         energy /= 2;
         world.addFoxAt(nx, ny, energy);
     }

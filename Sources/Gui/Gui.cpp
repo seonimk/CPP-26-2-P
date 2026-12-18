@@ -117,7 +117,7 @@ void drawWorld(World& world, int turn, bool paused, bool asking) {
     int by = HEIGHT * CELL;
     DrawRectangle(0, by, WIDTH * CELL, BAR, {40, 40, 40, 255});
     DrawText(TextFormat("Turn %d    Rabbits %d (young %d)    Foxes %d (young %d)%s", turn, (int)world.rabbits.size(), youngRabbits,
-             (int)world.foxes.size(), youngFoxes, turn >= MAX_TURNS ? "    [END]" : (paused ? "    [PAUSED]" : "")), 12, by + 12, 20, RAYWHITE);
+             (int)world.foxes.size(), youngFoxes, turn >= world.maxTurns ? "    [END]" : (paused ? "    [PAUSED]" : "")), 12, by + 12, 20, RAYWHITE);
     if (asking) {
         DrawText("DROUGHT?   Y: half of the water dries up   N: no", 12, by + 42, 16, YELLOW);
     }
@@ -133,10 +133,10 @@ const int GW = WIDTH * CELL - 100;      // 그래프 너비
 const int GH = HEIGHT * CELL - 150;     // 그래프 높이
 
 // 기록 하나를 꺾은선으로 그린다 (가로 = 턴, 세로 = 개체 수)
-void drawLog(const vector<int>& log, int maxCount, Color c) {
+void drawLog(const vector<int>& log, int maxCount, int turns, Color c) {
     for (int i = 1; i < (int)log.size(); i++) {
-        Vector2 a = {GX + (float)i * GW / MAX_TURNS, GY + GH - (float)log[i - 1] * GH / maxCount};
-        Vector2 b = {GX + (float)(i + 1) * GW / MAX_TURNS, GY + GH - (float)log[i] * GH / maxCount};
+        Vector2 a = {GX + (float)i * GW / turns, GY + GH - (float)log[i - 1] * GH / maxCount};
+        Vector2 b = {GX + (float)(i + 1) * GW / turns, GY + GH - (float)log[i] * GH / maxCount};
         DrawLineEx(a, b, 2, c);
     }
 }
@@ -166,12 +166,12 @@ void drawGraph(World& world) {
     DrawLine(GX, GY + GH, GX + GW, GY + GH, DARKGRAY);          // 가로축
     DrawText(TextFormat("%d", maxCount), 20, GY - 8, 16, DARKGRAY);
     DrawText("0", 40, GY + GH - 8, 16, DARKGRAY);
-    DrawText(TextFormat("turn %d", MAX_TURNS), GX + GW - 60, GY + GH + 8, 16, DARKGRAY);
+    DrawText(TextFormat("turn %d", world.maxTurns), GX + GW - 60, GY + GH + 8, 16, DARKGRAY);
 
     Color rabbitColor = {90, 90, 90, 255};
     Color foxColor = {232, 120, 40, 255};
-    drawLog(world.rabbitLog, maxCount, rabbitColor);
-    drawLog(world.foxLog, maxCount, foxColor);
+    drawLog(world.rabbitLog, maxCount, world.maxTurns, rabbitColor);
+    drawLog(world.foxLog, maxCount, world.maxTurns, foxColor);
     drawStats(world.rabbitLog, "Rabbits", 20, rabbitColor);
     drawStats(world.foxLog, "Foxes", 48, foxColor);
 }
@@ -208,11 +208,11 @@ void runGui(World& world) {
         // 2) 시간이 interval 만큼 지나면 한 턴 진행
         timer += GetFrameTime();
           // 턴 진행 조건
-        if (!paused && !asking && turn < MAX_TURNS && timer >= interval) {
+        if (!paused && !asking && turn < world.maxTurns && timer >= interval) {
             timer = 0;
             world.step();
             turn++;
-            if (turn % DROUGHT_EVERY == 0 && turn < MAX_TURNS) {
+            if (turn % DROUGHT_EVERY == 0 && turn < world.maxTurns) {
                 // DROUGHT_EVERY 턴마다 멈추고 물어본다
                 asking = true;
             }
