@@ -36,3 +36,8 @@ const int TREE_CATCH = 50;  // 나무 칸에 숨은 토끼를 잡을 확률(%)
 const int THIRST_MAX = 30;  // 이 턴 수보다 오래 물을 못 마시면 목말라 죽는다.
 
 const int DROUGHT_EVERY = 50; // 이 턴마다 멈추고 가뭄을 일으킬지 묻는다.
+const int DROUGHT_GRASS = 50; // 가뭄이 오면 풀이 있는 칸마다 이 확률(%)로 풀이 마른다.
+
+// 최대 나이 (나이 = 살아온 턴 수. 이 턴 수를 넘으면 늙어 죽는다)
+const int RABBIT_MAX_AGE = 60;      // 토끼는 60턴 (성체가 되는 5턴의 12배)
+const int FOX_MAX_AGE = 150;        // 여우는 150턴 (성체가 되는 12턴의 약 12배)

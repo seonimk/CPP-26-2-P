@@ -46,7 +46,10 @@ int main(int argc, char* argv[]) {
         cout << "맵을 불러왔습니다 : " << mapFile << endl;
     }
     else {
-        cout << "맵 파일을 찾지 못해 모두 땅으로 시작합니다 : " << mapFile << endl;
+        // 물이 없는 맵으로 시작하면 갈증 규칙이 맞지 않으므로 끝낸다
+        cout << "맵 파일을 찾지 못했습니다 : " << mapFile << endl;
+        cout << "맵 이름은 meadow, river, forest 중 하나로 입력하세요." << endl;
+        return 1;
     }
     world.addRabbits(RABBIT_COUNT);  // 토끼 배치
     world.addFoxes(FOX_COUNT);       // 여우 배치

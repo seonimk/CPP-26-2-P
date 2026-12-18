@@ -40,8 +40,8 @@ void Rabbit::act(World& world) {
         world.addRabbitAt(nx, ny, energy);
     }
 
-    // 4) 죽음 : 에너지가 0 이하이거나 너무 오래 물을 못 마시면 죽는다 (delete는 턴이 끝난 뒤 World가 한꺼번에)
-    if (energy <= 0 || thirst > THIRST_MAX) {
+    // 4) 죽음 : 에너지가 0 이하이거나, 너무 오래 물을 못 마셨거나, 최대 나이를 넘으면 죽는다 (delete는 턴이 끝난 뒤 World가 한꺼번에)
+    if (energy <= 0 || thirst > THIRST_MAX || age > RABBIT_MAX_AGE) {
         world.killRabbit(this);
     }
 }

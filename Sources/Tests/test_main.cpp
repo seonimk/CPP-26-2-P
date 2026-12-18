@@ -449,6 +449,60 @@ void testDrought() {
     check(countTerrain(world, WATER) == before - before / 2 , "가뭄 : 물 칸 절반이 말라 땅이 된다");
 }
 
+void testDroughtGrass() {
+    World world;
+    world.loadMap("Sources/Maps/meadow.txt");
+    fillGrass(world);
+    int before = 0, after = 0;
+    for (int y = 0; y < HEIGHT; y++)
+        for (int x = 0; x < WIDTH; x++)
+            if (world.grass[y][x]) before++;
+    world.drought();
+    for (int y = 0; y < HEIGHT; y++)
+        for (int x = 0; x < WIDTH; x++)
+            if (world.grass[y][x]) after++;
+    // 칸마다 확률로 마르므로 정확히 절반은 아니다 -> 30% ~ 70%가 남으면 통과
+    check(after > before * 3 / 10 && after < before * 7 / 10, "가뭄 : 풀도 약 절반이 마른다");
+}
+
+// ---------- 최대 나이 (수명) ----------
+void testOldAge() {
+    World world;
+    clearGrass(world);                          // 풀을 먹어 번식하지 않게
+    world.addRabbitAt(5, 5, 5);                 // 번식할 만큼 에너지가 많지 않게
+    world.addFoxAt(15, 5, FOX_ENERGY);
+    world.rabbits[0]->age = RABBIT_MAX_AGE;     // 이번 턴에 최대 나이를 넘는다
+    world.foxes[0]->age = FOX_MAX_AGE;
+
+    world.step();
+    check(world.rabbits.empty() && world.foxes.empty(), "수명 : 최대 나이를 넘긴 토끼와 여우는 늙어 죽는다");
+}
+
+void testNotYetOld() {
+    World world;
+    clearGrass(world);
+    world.addRabbitAt(5, 5, 5);
+    world.addFoxAt(15, 5, FOX_ENERGY);
+    world.rabbits[0]->age = RABBIT_MAX_AGE - 1;     // 이번 턴에 딱 최대 나이가 된다
+    world.foxes[0]->age = FOX_MAX_AGE - 1;
+
+    world.step();
+    check(world.rabbits.size() == 1 && world.foxes.size() == 1, "수명 : 최대 나이까지는 살아 있다");
+}
+// ---------- 개체 수 기록 (기능5) -----------
+void testPopulationLog() {
+    World world;
+    world.loadMap("Sources/Maps/meadow.txt");
+    world.addRabbits(RABBIT_COUNT);
+    world.addFoxes(FOX_COUNT);
+    for (int turn = 0; turn < 3; turn++) {
+        world.step();
+    }
+    check(world.rabbitLog.size() == 3 && world.foxLog.size() == 3
+          && world.rabbitLog[2] == (int)world.rabbits.size() && world.foxLog[2] == (int)world.foxes.size(),
+          "개체 수 기록 : 턴마다 한 번씩, 그 턴이 끝난 뒤의 마리 수를 기록한다");
+}
+
 // ---------- 전체 시뮬레이션 -----------
 void testLongRun() {
     World world;
@@ -518,6 +572,14 @@ int main() {
 
     // 가뭄 규칙
     testDrought();
+    testDroughtGrass();
+
+    // 최대 나이 (수명)
+    testOldAge();
+    testNotYetOld();
+    
+    // 개체 수 기록
+    testPopulationLog();
 
     // 전체 시뮬레이션
     testLongRun();

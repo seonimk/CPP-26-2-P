@@ -18,6 +18,9 @@ public:
     Fox* foxCell[HEIGHT][WIDTH];    // 칸마다 있는 여우 (없으면 nullptr)
     vector<Fox*> foxes;             // 여우 목록
 
+    vector<int> rabbitLog;          // 턴마다 토끼 수 기록 (기능5)
+    vector<int> foxLog;             // 턴마다 여우 수 기록
+
     World();
     ~World();
 

@@ -122,8 +122,58 @@ void drawWorld(World& world, int turn, bool paused, bool asking) {
         DrawText("DROUGHT?   Y: half of the water dries up   N: no", 12, by + 42, 16, YELLOW);
     }
     else {
-        DrawText("Small = young   |   SPACE: pause   UP/DOWN: speed   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
+        DrawText("Small = young   |   SPACE: pause   UP/DOWN: speed   G: graph   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
     }
+}
+
+// ---------- 기능5 : 개체 수 그래프와 통계 ----------
+const int GX = 60;                      // 그래프 왼쪽
+const int GY = 90;                      // 그래프 위쪽
+const int GW = WIDTH * CELL - 100;      // 그래프 너비
+const int GH = HEIGHT * CELL - 150;     // 그래프 높이
+
+// 기록 하나를 꺾은선으로 그린다 (가로 = 턴, 세로 = 개체 수)
+void drawLog(const vector<int>& log, int maxCount, Color c) {
+    for (int i = 1; i < (int)log.size(); i++) {
+        Vector2 a = {GX + (float)i * GW / MAX_TURNS, GY + GH - (float)log[i - 1] * GH / maxCount};
+        Vector2 b = {GX + (float)(i + 1) * GW / MAX_TURNS, GY + GH - (float)log[i] * GH / maxCount};
+        DrawLineEx(a, b, 2, c);
+    }
+}
+
+// 최대, 평균, 멸종한 턴을 계산해서 한 줄로 쓴다
+void drawStats(const vector<int>& log, const char* name, int y, Color c) {
+    int maxCount = 0, sum = 0, extinct = 0;
+    for (int i = 0; i < (int)log.size(); i++) {
+        if (log[i] > maxCount) maxCount = log[i];
+        sum += log[i];
+        if (log[i] == 0 && extinct == 0) extinct = i + 1;      // 처음 0이 된 턴 (한 번 0이 되면 다시 생기지 않음)
+    }
+    float avg = log.empty() ? 0 : (float)sum / log.size();
+    if (extinct > 0) DrawText(TextFormat("%s   max %d   avg %.1f   extinct at turn %d", name, maxCount, avg, extinct), 20, y, 20, c);
+    else DrawText(TextFormat("%s   max %d   avg %.1f   alive", name, maxCount, avg), 20, y, 20, c);
+}
+
+// 격자 자리에 흰 판을 깔고 그래프와 통계를 그린다
+void drawGraph(World& world) {
+    DrawRectangle(0, 0, WIDTH * CELL, HEIGHT * CELL, RAYWHITE);
+
+    int maxCount = 1;       // 세로축 맨 위 값 (0으로 나누지 않게 1부터)
+    for (int n : world.rabbitLog) if (n > maxCount) maxCount = n;
+    for (int n : world.foxLog) if (n > maxCount) maxCount = n;
+
+    DrawLine(GX, GY, GX, GY + GH, DARKGRAY);                    // 세로축
+    DrawLine(GX, GY + GH, GX + GW, GY + GH, DARKGRAY);          // 가로축
+    DrawText(TextFormat("%d", maxCount), 20, GY - 8, 16, DARKGRAY);
+    DrawText("0", 40, GY + GH - 8, 16, DARKGRAY);
+    DrawText(TextFormat("turn %d", MAX_TURNS), GX + GW - 60, GY + GH + 8, 16, DARKGRAY);
+
+    Color rabbitColor = {90, 90, 90, 255};
+    Color foxColor = {232, 120, 40, 255};
+    drawLog(world.rabbitLog, maxCount, rabbitColor);
+    drawLog(world.foxLog, maxCount, foxColor);
+    drawStats(world.rabbitLog, "Rabbits", 20, rabbitColor);
+    drawStats(world.foxLog, "Foxes", 48, foxColor);
 }
 
 void runGui(World& world) {
@@ -133,14 +183,16 @@ void runGui(World& world) {
     SetTargetFPS(60);                           // 1초에 60번 화면 갱신
 
     int turn = 0;
-    float timer = 0;        // 지난 턴 이후 흐른 시간(초)
-    float interval = 0.3f;  // 몇 초마다 한 턴 진행할지
+    float timer = 0;          // 지난 턴 이후 흐른 시간(초)
+    float interval = 0.3f;    // 몇 초마다 한 턴 진행할지
     bool paused = false;
-    bool asking = false;    // 가뭄을 일으킬지 묻는 중인지 (답할 때까지 턴이 멈춘다)
+    bool asking = false;      // 가뭄을 일으킬지 묻는 중인지 (답할 때까지 턴이 멈춘다)
+    bool showGraph = false;   // G 키로 그래프 보기 / 끄기
 
     while (!WindowShouldClose()) {              // ESC 나 X 버튼을 누를 때까지
         // 1) 키 입력
         if (IsKeyPressed(KEY_SPACE)) paused = !paused;
+        if (IsKeyPressed(KEY_G)) showGraph = !showGraph;        
         if (IsKeyPressed(KEY_UP) && interval > 0.05f) interval /= 1.5f;    // 빠르게
         if (IsKeyPressed(KEY_DOWN) && interval < 2.0f) interval *= 1.5f;   // 느리게
           // 가뭄 일으키기
@@ -169,6 +221,7 @@ void runGui(World& world) {
         // 3) 그리기
         BeginDrawing();
         drawWorld(world, turn, paused, asking);
+        if (showGraph) drawGraph(world);        // 상태줄은 그대로 두고 격자 자리에 그래프        
         EndDrawing();
     }
     CloseWindow();

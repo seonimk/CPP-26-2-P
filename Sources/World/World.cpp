@@ -255,7 +255,7 @@ void World::regrowGrass() {
     }
 }
 
-// 가뭄 : 물 칸 중 절반을 무작위로 골라 땅으로 바꾼다
+// 가뭄 : 물 칸 중 절반을 무작위로 골라 땅으로 바꾸고, 풀도 일부 마른다
 void World::drought() {
     int water = 0;
     for (int y = 0; y < HEIGHT; y++) {
@@ -274,6 +274,15 @@ void World::drought() {
         if (terrain[y][x] == WATER) {
             terrain[y][x] = LAND;
             dried++;
+        }
+    }
+
+    // 풀이 있는 칸마다 DROUGHT_GRASS % 확률로 풀이 마른다 (가뭄은 먹이도 줄인다)
+    for (int y = 0; y < HEIGHT; y++) {
+        for (int x = 0; x < WIDTH; x++) {
+            if (grass[y][x] && (rand() % 100) < DROUGHT_GRASS) {
+                grass[y][x] = false;
+            }
         }
     }
 }
@@ -298,6 +307,10 @@ void World::step() {
 
     removeDead();
     regrowGrass();
+
+    // 이번 턴이 끝난 뒤의 개체 수를 기록 (기능5 그래프·통계에 사용)
+    rabbitLog.push_back(rabbits.size());
+    foxLog.push_back(foxes.size());
 }
 
 // 화면 전체를 문자열 하나에 모았다가 한 번에 출력
