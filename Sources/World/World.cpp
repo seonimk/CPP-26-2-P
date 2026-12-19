@@ -15,6 +15,8 @@ World::World() {
     rabbitBirth = RABBIT_BIRTH;
     foxBirth = FOX_BIRTH;
     maxTurns = MAX_TURNS;
+    immigrate = IMMIGRATE;
+    dryLeft = 0;
 
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
@@ -288,6 +290,11 @@ void World::killFox(Fox* f) {
 
 // 풀이 없는 칸 중 풀이 자랄 수 있는 칸(땅, 숲)에 매 턴 grassRegrow % 확률로 풀이 다시 난다
 void World::regrowGrass() {
+    // 가뭄 기간에는 풀이 다시 자라지 않는다 (남은 기간을 한 턴 줄이고 끝)
+    if (dryLeft > 0) {
+        dryLeft--;
+        return;
+    }
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
             if (!grass[y][x] && canGrow(x, y) && (rand() % 100) < grassRegrow) {
@@ -300,6 +307,7 @@ void World::regrowGrass() {
 // 가뭄 : 물 칸 중 절반을 무작위로 골라 땅으로 바꾸고, 풀도 일부 마른다
 void World::drought() {
     droughtTurns.push_back(rabbitLog.size());   // 지금까지 진행한 턴 수 = 가뭄이 일어난 턴
+    dryLeft = DROUGHT_DRY;                      // 이제부터 DROUGHT_DRY 턴 동안 풀이 자라지 않는다
 
     int water = 0;
     for (int y = 0; y < HEIGHT; y++) {
@@ -350,6 +358,15 @@ void World::step() {
     }
 
     removeDead();
+
+    // 외부 유입 : 한 종이 모두 사라지면 immigrate % 확률로 주변 지역에서 한 마리가 들어온다 (실제 생태계는 닫혀 있지 않다)
+    if (rabbits.empty() && (rand() % 100) < immigrate) {
+        addRabbits(1);
+    }
+    if (foxes.empty() && (rand() % 100) < immigrate) {
+        addFoxes(1);
+    }
+
     regrowGrass();
 
     // 이번 턴이 끝난 뒤의 개체 수를 기록 (기능5 그래프·통계에 사용)

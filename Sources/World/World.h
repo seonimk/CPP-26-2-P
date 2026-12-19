@@ -27,6 +27,8 @@ public:
     int rabbitBirth;                // 토끼 번식 기준 에너지
     int foxBirth;                   // 여우 번식 기준 에너지
     int maxTurns;                   // 진행할 턴 수
+    int dryLeft;                    // 남은 가뭄 기간(턴). 0보다 크면 풀이 다시 자라지 않는다
+    int immigrate;                // 외부 유입 확률(%) (테스트에서 0으로 끄고 규칙 하나만 확인할 수 있게)
 
     World();
     ~World();

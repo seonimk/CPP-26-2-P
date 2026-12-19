@@ -38,7 +38,11 @@ const int THIRST_MAX = 30;  // 이 턴 수보다 오래 물을 못 마시면 목
 
 const int DROUGHT_EVERY = 50; // 이 턴마다 멈추고 가뭄을 일으킬지 묻는다.
 const int DROUGHT_GRASS = 50; // 가뭄이 오면 풀이 있는 칸마다 이 확률(%)로 풀이 마른다.
+const int DROUGHT_DRY = 6;    // 가뭄 뒤 이 턴 수 동안 풀이 다시 자라지 않는다 (토끼가 0마리인 기간 5% 이하를 지키면서 감소 효과가 가장 큰 값)
 
 // 최대 나이 (나이 = 살아온 턴 수. 이 턴 수를 넘으면 늙어 죽는다)
 const int RABBIT_MAX_AGE = 60;      // 토끼는 60턴 (성체가 되는 5턴의 12배)
 const int FOX_MAX_AGE = 150;        // 여우는 150턴 (성체가 되는 12턴의 약 12배)
+
+// 외부 유입 : 토끼나 여우가 0마리가 되면 매 턴 이 확률(%)로 주변 지역에서 한 마리가 들어온다 (평균 약 20턴 뒤)
+const int IMMIGRATE = 5;

@@ -109,6 +109,9 @@ int main(int argc, char* argv[]) {
     }
     world.addRabbits(rabbitCount);  // 토끼 배치
     world.addFoxes(foxCount);       // 여우 배치
+    if (foxCount == 0) {
+        world.immigrate = 0;        // 여우 없는 실험이면 밖에서도 들어오지 않게 한다
+    }
 
     // 실행할 때 "console" 을 붙이면 콘솔 모드, 아니면 그래픽 창
     if (console) {

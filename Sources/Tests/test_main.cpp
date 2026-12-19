@@ -85,6 +85,7 @@ void testRabbitEat() {
 
 void testRabbitBirth() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addRabbitAt(5, 5, RABBIT_BIRTH + 1);
     world.rabbits[0]->age = RABBIT_ADULT_AGE;     // 성체로 만들어 두기
@@ -96,6 +97,7 @@ void testRabbitBirth() {
 
 void testRabbitDeath() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addRabbitAt(5, 5, 1);
     world.step();
@@ -108,6 +110,7 @@ void testRabbitDeath() {
 
 void testNewbornWaits() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addRabbitAt(5, 5, 20);
         world.rabbits[0]->age = RABBIT_ADULT_AGE;     // 성체로 만들어 두기
@@ -132,6 +135,7 @@ void testFoxHunt() {
 
 void testFoxBirth() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addFoxAt(5, 5, FOX_BIRTH + 1);
         world.foxes[0]->age = FOX_ADULT_AGE;          // 성체로 만들어 두기
@@ -141,6 +145,7 @@ void testFoxBirth() {
 
 void testFoxDeath() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addFoxAt(5, 5, 1);
     world.step();
@@ -183,6 +188,7 @@ void testAgeGrows() {
 
 void testYoungCannotBreed() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addRabbitAt(5, 5, RABBIT_BIRTH + 5);    // 에너지는 충분하지만 나이 0 (새끼)
     world.addFoxAt(10, 10, FOX_BIRTH + 5);
@@ -193,6 +199,7 @@ void testYoungCannotBreed() {
 
 void testBecomeAdult() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addRabbitAt(5, 5, RABBIT_BIRTH + 5);
     world.rabbits[0]->age = RABBIT_ADULT_AGE - 1;  // 한 턴 뒤면 성체
@@ -401,6 +408,7 @@ void testForestNoFoxInBurrow() {
 // ---------- 기능 4 : 물과 갈증 ----------
 void testThirstDeath() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     fillGrass(world);
     world.addRabbitAt(5, 5, 100);
     world.addFoxAt(15, 5, 100);
@@ -414,6 +422,7 @@ void testThirstDeath() {
 
 void testDrinkWater() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.terrain[5][6] = WATER;      // 사방이 물이라 움직이지 못하고 제자리에서 마신다.
     world.terrain[5][4] = WATER;
@@ -465,6 +474,22 @@ void testDroughtGrass() {
     check(after > before * 3 / 10 && after < before * 7 / 10, "가뭄 : 풀도 약 절반이 마른다");
 }
 
+void testDroughtDry() {
+    World world;
+    world.immigrate = 0;
+    world.grassRegrow = 100;            // 보통 때라면 한 턴 만에 모든 칸에 풀이 난다
+    clearGrass(world);
+    world.drought();
+    for (int turn = 0; turn < DROUGHT_DRY; turn++) world.step();
+    int during = 0;
+    for (int y = 0; y < HEIGHT; y++)
+        for (int x = 0; x < WIDTH; x++)
+            if (world.grass[y][x]) during++;
+    world.step();                       // 가뭄 기간이 끝난 다음 턴
+    check(during == 0 && world.grass[0][0] && world.dryLeft == 0,
+          "가뭄 기간 : 가뭄 뒤 DROUGHT_DRY 턴 동안은 풀이 자라지 않고, 그다음 턴부터 다시 자란다");
+}
+
 void testDroughtLog() {
     World world;
     world.loadMap("Sources/Maps/meadow.txt");
@@ -478,6 +503,7 @@ void testDroughtLog() {
 // ---------- 최대 나이 (수명) ----------
 void testOldAge() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);                          // 풀을 먹어 번식하지 않게
     world.addRabbitAt(5, 5, 5);                 // 번식할 만큼 에너지가 많지 않게
     world.addFoxAt(15, 5, FOX_ENERGY);
@@ -490,6 +516,7 @@ void testOldAge() {
 
 void testNotYetOld() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addRabbitAt(5, 5, 5);
     world.addFoxAt(15, 5, FOX_ENERGY);
@@ -516,6 +543,7 @@ void testPopulationLog() {
 // ---------- 설정값 (기능6) -----------
 void testSettings() {
     World world;
+    world.immigrate = 0;     // 외부 유입 끄기 (마리 수를 정확히 확인)
     clearGrass(world);
     world.addRabbitAt(5, 5, RABBIT_BIRTH + 5);    // 기본값이면 번식할 에너지
     world.rabbits[0]->age = RABBIT_ADULT_AGE;
@@ -595,6 +623,19 @@ void testStartAgesVary() {
     check(inRange && differ, "시작 나이 : 처음 동물은 성체이고 나이가 서로 달라 한꺼번에 늙어 죽지 않는다");
 }
 
+void testImmigration() {
+    World world;
+    world.loadMap("Sources/Maps/meadow.txt");
+    world.immigrate = 100;          // 확률 100%면
+    world.step();                   // 둘 다 0마리인 채로 한 턴이 끝나면
+    bool came = world.rabbits.size() == 1 && world.foxes.size() == 1;
+    World closed;
+    closed.immigrate = 0;           // 확률 0%면 아무도 오지 않는다
+    for (int turn = 0; turn < 100; turn++) closed.step();
+    check(came && closed.rabbits.empty() && closed.foxes.empty(),
+          "외부 유입 : 한 종이 0마리가 되면 정한 확률로 밖에서 한 마리가 들어온다");
+}
+
 // ---------- 전체 시뮬레이션 -----------
 void testLongRun() {
     World world;
@@ -666,6 +707,7 @@ int main() {
     testDrought();
     testDroughtGrass();
     testDroughtLog();
+    testDroughtDry();
 
     // 최대 나이 (수명)
     testOldAge();
@@ -683,6 +725,7 @@ int main() {
     testThirstyFoxDrinksFirst();
     testFoxSightLimit();
     testStartAgesVary();
+    testImmigration();
 
     // 전체 시뮬레이션
     testLongRun();

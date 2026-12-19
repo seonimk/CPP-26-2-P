@@ -121,6 +121,9 @@ void drawWorld(World& world, int turn, bool paused, bool asking) {
     if (asking) {
         DrawText("DROUGHT?   Y: half of the water dries up   N: no", 12, by + 42, 16, YELLOW);
     }
+    else if (world.dryLeft > 0) {
+        DrawText(TextFormat("DRY SEASON : grass does not grow for %d more turns", world.dryLeft), 12, by + 42, 16, ORANGE);
+    }
     else {
         DrawText("Small = young   |   SPACE: pause   UP/DOWN: speed   G: graph   ESC: quit", 12, by + 42, 16, LIGHTGRAY);
     }
@@ -141,17 +144,17 @@ void drawLog(const vector<int>& log, int maxCount, int turns, Color c) {
     }
 }
 
-// 최대, 평균, 멸종한 턴을 계산해서 한 줄로 쓴다
+// 최대, 평균, 0마리였던 턴 수를 계산해서 한 줄로 쓴다
 void drawStats(const vector<int>& log, const char* name, int y, Color c) {
-    int maxCount = 0, sum = 0, extinct = 0;
+    int maxCount = 0, sum = 0, zeroTurns = 0;
     for (int i = 0; i < (int)log.size(); i++) {
         if (log[i] > maxCount) maxCount = log[i];
         sum += log[i];
-        if (log[i] == 0 && extinct == 0) extinct = i + 1;      // 처음 0이 된 턴 (한 번 0이 되면 다시 생기지 않음)
+        if (log[i] == 0) zeroTurns++;      // 0마리였던 턴 (외부 유입으로 다시 생길 수 있어서 턴 수를 센다)
     }
     float avg = log.empty() ? 0 : (float)sum / log.size();
-    if (extinct > 0) DrawText(TextFormat("%s   max %d   avg %.1f   extinct at turn %d", name, maxCount, avg, extinct), 20, y, 20, c);
-    else DrawText(TextFormat("%s   max %d   avg %.1f   alive", name, maxCount, avg), 20, y, 20, c);
+    if (zeroTurns > 0) DrawText(TextFormat("%s   max %d   avg %.1f   none for %d turns", name, maxCount, avg, zeroTurns), 20, y, 20, c);
+    else DrawText(TextFormat("%s   max %d   avg %.1f   always alive", name, maxCount, avg), 20, y, 20, c);
 }
 
 // 격자 자리에 흰 판을 깔고 그래프와 통계를 그린다
