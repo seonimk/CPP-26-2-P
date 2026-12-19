@@ -27,6 +27,12 @@ int askNumber(string question, int value, int low, int high) {
             return value;       // 더 읽을 입력이 없으면 기본값
         }
         try {
+            // 숫자가 아닌 글자가 하나라도 있으면 숫자가 아니다 (stoi는 3abc를 3, 1.5를 1로 읽어 버림)
+            for (char c : input) {
+                if (c < '0' || c > '9') {
+                    throw invalid_argument("숫자가 아님");
+                }
+            }
             int n = stoi(input);    // 숫자가 아니면 invalid_argument 발생
             if (n < low || n > high) {
                 throw out_of_range("범위를 벗어남");
@@ -64,7 +70,7 @@ int main(int argc, char* argv[]) {
     }
     
     // ---------- 기능6 : 설정 메뉴 ----------
-    int seed = time(0);                 // 설정을 바꾸지 않으면 매번 다른 시드
+    int seed = time(0) % 999999 + 1;    // 설정을 바꾸지 않으면 매번 다른 시드 (설정 메뉴로 다시 넣을 수 있게 1~999999)
     int rabbitCount = RABBIT_COUNT;
     int foxCount = FOX_COUNT;
 
@@ -113,7 +119,9 @@ int main(int argc, char* argv[]) {
     }
 
     // ---------- 기능6 : 결과 CSV 저장 (맵 이름과 시드를 파일 이름에 넣어 조건별로 비교) ----------
-    string csvFile = folder + "result_" + mapName + "_" + to_string(seed) + ".csv";
+    // 결과 파일은 실행 파일 옆 results 폴더에 모은다 (폴더가 없으면 만든다)
+    CreateDirectoryA((folder + "results").c_str(), NULL);
+    string csvFile = folder + "results/result_" + mapName + "_" + to_string(seed) + ".csv";
     if (world.saveCsv(csvFile)) {
         cout << "결과를 저장했습니다 : " << csvFile << endl;
     }

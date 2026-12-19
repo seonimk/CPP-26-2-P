@@ -168,6 +168,14 @@ void drawGraph(World& world) {
     DrawText("0", 40, GY + GH - 8, 16, DARKGRAY);
     DrawText(TextFormat("turn %d", world.maxTurns), GX + GW - 60, GY + GH + 8, 16, DARKGRAY);
 
+    // 가뭄이 일어난 턴에 파란 세로선 (가뭄 뒤 개체 수가 어떻게 바뀌는지 보기 쉽게)
+    Color droughtColor = {90, 160, 220, 255};
+    for (int t : world.droughtTurns) {
+        float x = GX + (float)t * GW / world.maxTurns;
+        DrawLineEx({x, (float)GY}, {x, (float)(GY + GH)}, 2, droughtColor);
+        DrawText("drought", x - 28, GY - 20, 16, droughtColor);
+    }
+
     Color rabbitColor = {90, 90, 90, 255};
     Color foxColor = {232, 120, 40, 255};
     drawLog(world.rabbitLog, maxCount, world.maxTurns, rabbitColor);

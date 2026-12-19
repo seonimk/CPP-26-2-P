@@ -465,6 +465,16 @@ void testDroughtGrass() {
     check(after > before * 3 / 10 && after < before * 7 / 10, "가뭄 : 풀도 약 절반이 마른다");
 }
 
+void testDroughtLog() {
+    World world;
+    world.loadMap("Sources/Maps/meadow.txt");
+    for (int turn = 0; turn < 3; turn++) {
+        world.step();
+    }
+    world.drought();        // 3턴이 끝난 뒤 가뭄
+    check(world.droughtTurns.size() == 1 && world.droughtTurns[0] == 3, "가뭄 기록 : 가뭄이 일어난 턴을 기록한다");
+}
+
 // ---------- 최대 나이 (수명) ----------
 void testOldAge() {
     World world;
@@ -526,6 +536,7 @@ void testSaveCsv() {
     world.foxLog.push_back(3);
     world.rabbitLog.push_back(17);      // 2턴 : 토끼 17, 여우 2
     world.foxLog.push_back(2);
+    world.droughtTurns.push_back(2);    // 2턴에 가뭄
     bool saved = world.saveCsv("test_result.csv");
 
     ifstream file("test_result.csv");
@@ -535,8 +546,53 @@ void testSaveCsv() {
     getline(file, line2);
     file.close();
     remove("test_result.csv");          // 테스트용 파일 지우기
-    check(saved && header == "turn,rabbits,foxes" && line1 == "1,15,3" && line2 == "2,17,2",
-          "CSV 저장 : 첫 줄은 제목, 그다음부터 턴마다 한 줄씩 토끼와 여우 수를 저장한다");
+    check(saved && header == "turn,rabbits,foxes,drought" && line1 == "1,15,3,0" && line2 == "2,17,2,1",
+          "CSV 저장 : 첫 줄은 제목, 그다음부터 턴마다 한 줄씩 토끼·여우 수와 가뭄 여부를 저장한다");
+}
+
+// ---------- 검토 반영 : 여우 추적, 시작 나이 -----------
+void testFoxChase() {
+    World world;
+    clearGrass(world);
+    world.addFoxAt(5, 5, FOX_ENERGY);
+    world.addRabbitAt(8, 5, 5);             // 시야(3칸) 안의 토끼
+    world.foxes[0]->act(world);             // 토끼가 움직이지 않게 여우만 행동
+    check(world.foxes[0]->x == 6 && world.foxes[0]->y == 5, "여우 추적 : 시야 안의 토끼 쪽으로 한 칸 다가간다");
+}
+
+void testThirstyFoxDrinksFirst() {
+    World world;
+    clearGrass(world);
+    world.terrain[5][2] = WATER;                    // 왼쪽에 물
+    world.addFoxAt(5, 5, FOX_ENERGY);
+    world.foxes[0]->thirst = THIRST_MAX / 2;        // 이번 턴에 목마름 기준을 넘는다
+    world.addRabbitAt(8, 5, 5);                     // 오른쪽 시야 안에 토끼
+    world.foxes[0]->act(world);
+    check(world.foxes[0]->x == 4 && world.foxes[0]->y == 5, "여우 추적 : 목마른 여우는 토끼보다 물을 먼저 찾아간다");
+}
+
+void testFoxSightLimit() {
+    World world;
+    world.addRabbitAt(5 + FOX_SIGHT + 1, 5, 5);     // 시야보다 한 칸 먼 토끼
+    world.addRabbitAt(5, 7, 5);                     // 시야 안이지만 굴 안의 토끼
+    world.terrain[7][5] = BURROW;
+    int nx, ny;
+    check(!world.towardRabbit(5, 5, nx, ny), "여우 추적 : 시야 밖의 토끼와 굴 안의 토끼는 쫓지 않는다");
+}
+
+void testStartAgesVary() {
+    World world;
+    world.addRabbits(RABBIT_COUNT);
+    world.addFoxes(FOX_COUNT);
+    bool inRange = true, differ = false;
+    for (Rabbit* r : world.rabbits) {
+        if (r->age < RABBIT_ADULT_AGE || r->age >= RABBIT_MAX_AGE) inRange = false;
+        if (r->age != world.rabbits[0]->age) differ = true;
+    }
+    for (Fox* f : world.foxes) {
+        if (f->age < FOX_ADULT_AGE || f->age >= FOX_MAX_AGE) inRange = false;
+    }
+    check(inRange && differ, "시작 나이 : 처음 동물은 성체이고 나이가 서로 달라 한꺼번에 늙어 죽지 않는다");
 }
 
 // ---------- 전체 시뮬레이션 -----------
@@ -609,6 +665,7 @@ int main() {
     // 가뭄 규칙
     testDrought();
     testDroughtGrass();
+    testDroughtLog();
 
     // 최대 나이 (수명)
     testOldAge();
@@ -620,6 +677,12 @@ int main() {
     // 설정값
     testSettings();
     testSaveCsv();
+
+    // 여우 추적, 시작 나이
+    testFoxChase();
+    testThirstyFoxDrinksFirst();
+    testFoxSightLimit();
+    testStartAgesVary();
 
     // 전체 시뮬레이션
     testLongRun();

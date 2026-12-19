@@ -20,6 +20,7 @@ public:
 
     vector<int> rabbitLog;          // 턴마다 토끼 수 기록 (기능5)
     vector<int> foxLog;             // 턴마다 여우 수 기록
+    vector<int> droughtTurns;       // 가뭄이 일어난 턴 (그래프 세로선, CSV 기록)
 
     // 설정값 (기능6 설정 메뉴에서 바꿀 수 있다. 처음에는 Config.h의 기본값)
     int grassRegrow;                // 풀 재생 확률(%)
@@ -39,7 +40,9 @@ public:
     int waterDistance(int x, int y);    // 가장 가까운 물 칸까지 거리 (상하좌우 칸 수)
     bool towardWater(int x, int y, int& nx, int& ny, bool fox = false);  // 물에 더 가까워지는 빈 칸 하나 (없으면 false)
 
-    bool canGrow(int x, int y);         // 풀이 자랄 수 있는 칸인지 (땅, 숲)
+    bool towardRabbit(int x, int y, int& nx, int& ny);  // 여우 시야 안의 가장 가까운 토끼에 더 가까워지는 빈 칸 하나 (없으면 false)
+
+    bool canGrow(int x, int y);        // 풀이 자랄 수 있는 칸인지 (땅, 숲)
 
     bool randomEmptyNeighbor(int x, int y, int& nx, int& ny, bool fox = false);   // fox 면 토끼 굴 칸은 뺀다
     void moveRabbit(Rabbit* r, int nx, int ny);

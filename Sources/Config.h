@@ -15,8 +15,9 @@ const int RABBIT_BIRTH = 10;    // 이 에너지 이상이면 새끼를 낳음
 // 여우 관련 상수
 const int FOX_COUNT = 3;        // 처음 여우 수
 const int FOX_ENERGY = 20;      // 여우 시작 에너지
-const int FOX_EAT = 10;         // 토끼를 잡아먹으면 얻는 에너지
-const int FOX_BIRTH = 40;       // 이 에너지 이상이면 새끼를 낳음
+const int FOX_EAT = 8;          // 토끼를 잡아먹으면 얻는 에너지
+const int FOX_BIRTH = 60;       // 이 에너지 이상이면 새끼를 낳음
+const int FOX_SIGHT = 3;        // 여우가 토끼를 볼 수 있는 거리 (상하좌우 칸 수). 이 안의 토끼를 쫓아간다
 
 // 실행 턴 수
 const int MAX_TURNS = 200;       // 이 턴까지만 진행

@@ -41,9 +41,12 @@ void Fox::act(World& world) {
         }
     }
 
-    // 2) 사냥하지 못했으면 이동 : 목마르면 물 쪽으로, 아니면 빈 칸으로 무작위
+    // 2) 사냥하지 못했으면 이동 : 목마르면 물 쪽으로, 보이는 토끼가 있으면 그쪽으로, 아니면 빈 칸으로 무작위
     int nx, ny;
     if (!ate && thirst > THIRST_MAX / 2 && world.towardWater(x, y, nx, ny, true)) {
+        world.moveFox(this, nx, ny);
+    }
+    else if (!ate && world.towardRabbit(x, y, nx, ny)) {
         world.moveFox(this, nx, ny);
     }
     else if (!ate && world.randomEmptyNeighbor(x, y, nx, ny, true)) {

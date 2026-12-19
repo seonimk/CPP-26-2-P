@@ -77,7 +77,7 @@ void World::addRabbits(int count) {
         int y = rand() % HEIGHT;
         if (cell[y][x] == nullptr && canWalk(x, y)) {       // 물 위에는 놓지 않는다
             Rabbit* r = new Rabbit(x, y, RABBIT_ENERGY);
-            r -> age = RABBIT_ADULT_AGE;    // 처음 배치하는 토끼는 성체로 시작
+            r -> age = RABBIT_ADULT_AGE + rand() % (RABBIT_MAX_AGE / 2);    // 처음 토끼는 성체이고 나이가 서로 다르다 (한꺼번에 늙어 죽지 않게)
             rabbits.push_back(r);           // 목록에도 넣고
             cell[y][x] = r;                 // 격자에도 넣는다.
             added++;
@@ -123,6 +123,42 @@ bool World::towardWater(int x, int y, int& nx, int& ny, bool fox) {
         if (!canWalk(tx, ty) || cell[ty][tx] != nullptr || foxCell[ty][tx] != nullptr) continue;
         if (fox && terrain[ty][tx] == BURROW) continue;
         int d = waterDistance(tx, ty);
+        if (d < best) {
+            best = d;
+            nx = tx;
+            ny = ty;
+            found = true;
+        }
+    }
+    return found;
+}
+
+// 토끼 쪽으로 한 칸 : 여우 시야(FOX_SIGHT) 안에서 가장 가까운 토끼를 찾고, 그 토끼에 더 가까워지는 빈 이웃 칸을 (nx, ny)에 담기
+// 굴 안의 토끼는 보이지 않는다. 여우는 굴에 들어가지 못한다
+bool World::towardRabbit(int x, int y, int& nx, int& ny) {
+    int best = FOX_SIGHT + 1;
+    int rx = -1, ry = -1;
+    for (Rabbit* r : rabbits) {
+        if (!r->alive || terrain[r->y][r->x] == BURROW) continue;
+        int d = abs(r->x - x) + abs(r->y - y);
+        if (d < best) {
+            best = d;
+            rx = r->x;
+            ry = r->y;
+        }
+    }
+    if (rx == -1) {
+        return false;       // 보이는 토끼가 없다
+    }
+
+    int dx[4] = {1, -1, 0, 0};
+    int dy[4] = {0, 0, 1, -1};
+    bool found = false;
+    for (int i = 0; i < 4; i++) {
+        int tx = x + dx[i];
+        int ty = y + dy[i];
+        if (!canWalk(tx, ty) || cell[ty][tx] != nullptr || foxCell[ty][tx] != nullptr || terrain[ty][tx] == BURROW) continue;
+        int d = abs(rx - tx) + abs(ry - ty);
         if (d < best) {
             best = d;
             nx = tx;
@@ -221,7 +257,7 @@ void World::addFoxes(int count) {
         int y = rand() % HEIGHT;
         if (cell[y][x] == nullptr && foxCell[y][x] == nullptr && canWalk(x, y) && terrain[y][x] != BURROW) { 
             Fox* f = new Fox(x, y, FOX_ENERGY);
-            f -> age = FOX_ADULT_AGE;   // 처음 배치하는 여우는 성체로 시작
+            f -> age = FOX_ADULT_AGE + rand() % (FOX_MAX_AGE / 2);  // 처음 여우는 성체이고 나이가 서로 다르다 (한꺼번에 늙어 죽지 않게)
             foxes.push_back(f);
             foxCell[y][x] = f;
             added++;
@@ -263,6 +299,8 @@ void World::regrowGrass() {
 
 // 가뭄 : 물 칸 중 절반을 무작위로 골라 땅으로 바꾸고, 풀도 일부 마른다
 void World::drought() {
+    droughtTurns.push_back(rabbitLog.size());   // 지금까지 진행한 턴 수 = 가뭄이 일어난 턴
+
     int water = 0;
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH;x++) {
@@ -349,9 +387,13 @@ bool World::saveCsv(string filename) {
     if (!file.is_open()) {
         return false;
     }
-    file << "turn,rabbits,foxes" << endl;
+    file << "turn,rabbits,foxes,drought" << endl;
     for (int i = 0; i < (int)rabbitLog.size(); i++) {
-        file << i + 1 << "," << rabbitLog[i] << "," << foxLog[i] << endl;
+        int dry = 0;        // 이 턴에 가뭄이 일어났으면 1 (같은 시드라도 가뭄 선택에 따라 결과가 달라지므로 기록)
+        for (int t : droughtTurns) {
+            if (t == i + 1) dry = 1;
+        }
+        file << i + 1 << "," << rabbitLog[i] << "," << foxLog[i] << "," << dry << endl;
     }
     file.close();
     return true;
